@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>ماموریت رمز توان‌ها | آزمایشگاه کیهانی لگاریتم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne Observatory adapted to Cosmic Math Lab palette */
+      --background: #0F1E3C;
+      --surface-container-low: #122346;
+      --surface-container: #162952;
+      --surface-container-high: #1D3566;
+
+      --on-surface: #F4F7FB;
+      --on-surface-variant: #B3C2DC;
+
+      --outline: #3B5587;
+      --outline-variant: #253A63;
+
+      /* Exponential Orange & Logarithm Teal */
+      --primary: #FF8A3D;
+      --on-primary: #0F1E3C;
+      --primary-container: #38251C;
+      --on-primary-container: #FFD4B5;
+
+      --secondary: #6C82A8;
+      --tertiary: #27C5B5;
+      --on-tertiary: #062220;
+      --tertiary-container: #113B45;
+
+      --positive: #3DBE7A;
+      --positive-tint: color-mix(in srgb, var(--positive) 16%, transparent);
+      --warning: #F5B942;
+      --warning-tint: color-mix(in srgb, var(--warning) 16%, transparent);
+      --error: #B388EB;
+      --on-error: #1A0E2E;
+      --error-tint: color-mix(in srgb, var(--error) 16%, transparent);
+
+      --focus: var(--primary);
+
+      /* Fonts */
+      --font-headline: 'Vazirmatn', sans-serif;
+      --font-body: 'Vazirmatn', sans-serif;
+      --font-label: 'Vazirmatn', 'JetBrains Mono', monospace;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Type scale */
+      --display-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.35rem);
+      --headline-size: clamp(1.2rem, 1rem + 0.9vw, 1.7rem);
+      --subhead-size: clamp(1.02rem, 0.95rem + 0.4vw, 1.22rem);
+      --body-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.06rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.84rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+
+      /* Shape & effects */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.85rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 8%, transparent);
+      --brass-glow: radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 45%),
+                    radial-gradient(circle at 12% 85%, color-mix(in srgb, var(--tertiary) 10%, transparent), transparent 42%);
+      --orange-tint: color-mix(in srgb, var(--primary) 15%, transparent);
+      --teal-tint: color-mix(in srgb, var(--tertiary) 15%, transparent);
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      background-attachment: fixed;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-text-size-adjust: 100%;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Floating Music Controller */
+    .music-fab {
+      position: fixed;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      color: var(--on-surface);
+      border-radius: var(--rounded-full);
+      padding: 0.4rem 0.85rem;
+      min-height: 44px;
+      cursor: pointer;
+      font-size: var(--label-size);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .music-fab:hover { background: var(--outline-variant); }
+    .music-fab.is-playing {
+      border-color: var(--tertiary);
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      width: 14px;
+    }
+    .music-bars span {
+      display: block;
+      width: 3px;
+      height: 5px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+    .music-fab.is-playing .music-bars span:nth-child(1) { animation: barPulse 0.7s infinite alternate ease-in-out; }
+    .music-fab.is-playing .music-bars span:nth-child(2) { animation: barPulse 0.55s 0.2s infinite alternate ease-in-out; }
+    .music-fab.is-playing .music-bars span:nth-child(3) { animation: barPulse 0.8s 0.1s infinite alternate ease-in-out; }
+    @keyframes barPulse {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+
+    /* Main App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 100dvh;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--space-md);
+      gap: var(--space-md);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header */
+    .course-header {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      padding-left: 8.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .brand-title {
+      font-size: var(--subhead-size);
+      font-weight: 800;
+      margin: 0;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .brand-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .hud-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .keys-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      padding: 4px 10px;
+      min-height: 44px;
+    }
+    .key-slot {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container-high);
+      border: var(--hairline);
+      color: var(--secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .key-slot.unlocked {
+      background: var(--orange-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      background: var(--teal-tint);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+      color: var(--tertiary);
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--background);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: var(--hairline);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--tertiary));
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Collapsible Mission Map */
+    .mission-map {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: none;
+    }
+    .mission-map.open { display: block; }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .map-mod-btn {
+      text-align: right;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .map-mod-btn:hover { background: var(--surface-container-high); }
+    .map-mod-btn.active {
+      border-color: var(--tertiary);
+      background: var(--tertiary-container);
+    }
+
+    /* Slide Stage & Panels */
+    .slide-stage {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+    .slide-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+      animation: slideEnter var(--dur-short) var(--ease-out);
+    }
+    .slide-panel.active { display: flex; }
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-head {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .slide-kicker {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--primary);
+      direction: ltr;
+      display: inline-block;
+    }
+    .slide-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 4px 0 0;
+      line-height: 1.25;
+    }
+    .slide-sub {
+      margin: 4px 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .panel-soft {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Robot Dialogue */
+    .robot-box {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .robot-avatar {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary-container);
+      border: 1px solid var(--tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Video Container */
+    .media-frame {
+      position: relative;
+      width: 100%;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: var(--hairline-strong);
+      background: var(--background);
+      aspect-ratio: 16 / 9;
+    }
+    .media-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.5rem 1.1rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) { background: var(--outline-variant); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
+    .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 88%, var(--on-surface)); }
+    .btn-teal { background: var(--tertiary); color: var(--on-tertiary); border-color: var(--tertiary); font-weight: 700; }
+    .btn-teal:hover:not(:disabled) { background: color-mix(in srgb, var(--tertiary) 88%, var(--on-surface)); }
+    .btn-ghost { background: transparent; border: var(--hairline); color: var(--on-surface-variant); }
+    .btn-sm { min-height: 44px; padding: 0.35rem 0.85rem; font-size: 0.88rem; }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.88rem; font-weight: 600; color: var(--on-surface-variant); }
+    .input-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: flex-end; }
+    .input-text, .input-num, select.input-select {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.5rem 0.75rem;
+      min-height: 44px;
+      color: var(--on-surface);
+      width: 100%;
+      max-width: 100%;
+    }
+    .input-num { font-family: var(--font-mono); direction: ltr; text-align: center; max-width: 150px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); min-height: 36px; cursor: pointer; }
+
+    /* Choices & Matching */
+    .choice-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .choice-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--background);
+      border: var(--hairline-strong);
+      padding: 0.65rem 1rem;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .choice-btn:hover { background: var(--surface-container-high); }
+    .choice-btn.selected { border-color: var(--tertiary); background: var(--tertiary-container); }
+
+    .match-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+    .match-card {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.6rem 0.75rem;
+      min-height: 46px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      direction: ltr;
+      text-align: center;
+    }
+    .match-card.active { border-color: var(--primary); background: var(--orange-tint); }
+    .match-card.matched { border-color: var(--positive); background: var(--positive-tint); color: var(--positive); cursor: default; }
+
+    /* Feedback & Hints */
+    .feedback-box {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.93rem;
+      border: var(--hairline);
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--positive-tint); border-color: var(--positive); }
+    .feedback-box.err { background: var(--error-tint); border-color: var(--error); }
+    .feedback-box.info { background: var(--teal-tint); border-color: var(--tertiary); }
+
+    .hint-panel {
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Math & Tables */
+    .math-ltr { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .exp-hl { color: var(--primary); font-weight: 700; }
+    .log-hl { color: var(--tertiary); font-weight: 700; }
+
+    .data-table-wrap { width: 100%; overflow-x: auto; border: var(--hairline); border-radius: var(--rounded); background: var(--background); }
+    table.data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; }
+    table.data-table th, table.data-table td { padding: 0.45rem 0.6rem; border-bottom: var(--hairline); font-size: 0.88rem; }
+    table.data-table th { background: var(--surface-container-low); color: var(--tertiary); font-weight: 700; }
+    table.data-table tr.clickable:hover { background: var(--surface-container); cursor: pointer; }
+    table.data-table tr.highlighted { background: var(--orange-tint); }
+
+    /* SVG Containers */
+    .svg-box {
+      width: 100%;
+      min-height: 200px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      overflow: hidden;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+
+    /* Bottom Navigation */
+    .slide-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Footer with f.rafiei */
+    .site-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+    .signature {
+      font-family: var(--font-mono);
+      direction: ltr;
+      color: var(--tertiary);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* Mobile Portrait */
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); gap: var(--space-sm); }
+      .course-header { padding: var(--space-sm) var(--space-md); padding-top: 3.6rem; padding-left: var(--space-md); }
+      .slide-stage { padding: var(--space-md); gap: var(--space-md); }
+      .split-grid { grid-template-columns: 1fr; gap: var(--space-md); }
+      .match-columns { grid-template-columns: 1fr; }
+      .robot-box { flex-direction: column; }
+      .slide-nav { flex-direction: column-reverse; align-items: stretch; }
+      .slide-nav .btn { width: 100%; }
+      .input-num { max-width: 100%; }
+    }
+
+    /* Mobile Landscape */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .app-shell { padding: var(--space-xs) var(--space-md); gap: var(--space-xs); }
+      .course-header { padding: var(--space-xs) var(--space-md); padding-left: 8.5rem; }
+      .slide-stage { padding: var(--space-sm) var(--space-md); gap: var(--space-sm); }
+      .slide-title { font-size: 1.15rem; }
+      .svg-box { min-height: 155px; }
+      .media-frame { max-height: 205px; }
+      .btn { min-height: 40px; padding: 0.35rem 0.9rem; }
+      .site-footer { padding: var(--space-xs) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Play/Pause Music Controller -->
+  <button type="button" id="music-toggle" class="music-fab" onclick="toggleMusic()" aria-pressed="false" aria-label="پخش یا توقف موسیقی زمینه">
+    <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="music-label">موسیقی: خاموش</span>
+  </button>
+  <audio id="bg-music" src="music.mp3" loop preload="none"></audio>
+
+  <div class="app-shell">
+    <header class="course-header">
+      <div>
+        <h1 class="brand-title">
+          <span>ماموریت «رمز توان‌ها»</span>
+          <span class="badge-chip" id="student-badge">کاوشگر: مهمان</span>
+        </h1>
+        <div class="brand-meta">
+          <span id="module-indicator">M0. آغاز ماموریت</span>
+          <span>•</span>
+          <span id="slide-counter" class="math-ltr">01 / 28</span>
+        </div>
+      </div>
+
+      <div class="hud-strip">
+        <div class="keys-rack" aria-label="کلیدهای گاوصندوق مقیاس">
+          <span style="font-size:0.78rem; color:var(--on-surface-variant); margin-left:4px;">کلیدها:</span>
+          <span class="key-slot" id="key-1" title="کلید اول (S10)">۱</span>
+          <span class="key-slot" id="key-2" title="کلید دوم (S13)">۲</span>
+          <span class="key-slot" id="key-3" title="کلید سوم (S18)">۳</span>
+          <span class="key-slot" id="key-4" title="کلید چهارم (S25)">۴</span>
+          <span class="key-slot" id="key-5" title="کلید پنجم (S27)">۵</span>
+        </div>
+        <span class="badge-chip" id="tool-badge" style="display:none;">نشان ابزار</span>
+        <button type="button" class="btn btn-sm" onclick="toggleMissionMap()" aria-expanded="false" id="map-toggle-btn">نقشه ۲۸ اسلاید</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 4%;"></div>
+      </div>
+    </header>
+
+    <nav class="mission-map" id="mission-map" aria-label="نقشه ماژول‌ها و اسلایدها">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="color:var(--tertiary);">نقشه کامل ۹ ماژول (۲۸ اسلاید)</strong>
+        <button type="button" class="btn btn-sm btn-ghost" id="reset-btn" onclick="handleReset(this)">شروع دوباره دوره</button>
+      </div>
+      <div class="map-grid" id="map-grid"></div>
+    </nav>
+
+    <main class="slide-stage">
+      <!-- ==================== S01 ==================== -->
+      <section class="slide-panel active" id="slide-S01">
+        <div class="slide-head">
+          <div><span class="slide-kicker">S01 • M0. آغاز ماموریت</span><h2 class="slide-title">پیام رمزی از آزمایشگاه مقیاس</h2><p class="slide-sub">عددی که نمی‌شود با انگشت شمرد</p></div>
+        </div>
+        <div class="split-grid">
+          <div>
+            <div class="media-frame" id="intro-media-wrap">
+              <video id="intro-video" controls playsinline preload="metadata">
+                <source src="intro.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p style="font-size:0.84rem; color:var(--on-surface-variant); margin-top:6px;">ویدئوی آغازین آزمایشگاه مقیاس (<bdi dir="ltr">intro.mp4</bdi>)</p>
+          </div>
+          <div class="panel-soft">
+            <div class="robot-box">
+              <div class="robot-avatar">
+                <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="10" y="14" width="28" height="22" rx="8" fill="var(--surface-container)" stroke="var(--tertiary)" stroke-width="2.5"/>
+                  <line x1="24" y1="6" x2="24" y2="14" stroke="var(--primary)" stroke-width="2.5"/>
+                  <circle cx="24" cy="5" r="3" fill="var(--primary)"/>
+                  <circle cx="18" cy="24" r="3" fill="var(--tertiary)"/>
+                  <circle cx="30" cy="24" r="3" fill="var(--tertiary)"/>
+                  <path d="M18 31 Q24 34 30 31" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:0.8rem; color:var(--tertiary); font-weight:700;">توان‌یار • راهنمای آزمایشگاه</div>
+                <div>سلام! من توان‌یار هستم. دیشب پیام عجیبی گرفتیم: ویدئویی که صبح ۱ بیننده داشته هر ساعت دو برابر می‌شود. کی به ۱٬۰۰۰٬۰۰۰ می‌رسد؟ اگر کمک کنی، ۵ کلید جمع می‌کنیم و گاوصندوق مقیاس را باز می‌کنیم!</div>
+              </div>
+            </div>
+            <div class="field"><label for="s01-name">نام تو چیست؟</label><input type="text" id="s01-name" class="input-text" placeholder="نام خودت را بنویس..."></div>
+            <div class="field">
+              <label>آواتار آزمایشگاهی خودت را انتخاب کن:</label>
+              <div class="input-row" id="s01-avatars">
+                <button type="button" class="btn btn-sm btn-teal" onclick="selectAvatar('اخترشناس', this)">اخترشناس</button>
+                <button type="button" class="btn btn-sm" onclick="selectAvatar('رمزگشا', this)">رمزگشا</button>
+                <button type="button" class="btn btn-sm" onclick="selectAvatar('مهندس مقیاس', this)">مهندس مقیاس</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="submitS01()">ماموریت را می‌پذیرم</button>
+            <div id="fb-s01" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S02 ==================== -->
+      <section class="slide-panel" id="slide-S02">
+        <div class="slide-head"><div><span class="slide-kicker">S02 • M0. آغاز ماموریت</span><h2 class="slide-title">توان‌چک: گرم‌کردن</h2><p class="slide-sub">پنج پرسش کوتاه برای سنجش ابزارهای توانی (بدون نمره)</p></div></div>
+        <div class="panel-soft">
+          <div class="field">
+            <label for="s02-conf">میزان اطمینان تو پیش از پاسخ (۱ تا ۵): <strong id="s02-conf-val" class="exp-hl">۳</strong></label>
+            <input type="range" id="s02-conf" min="1" max="5" value="3" oninput="setText('s02-conf-val', this.value)">
+          </div>
+        </div>
+        <div class="card-grid">
+          <div class="well field"><label for="s02-q1">۱) حاصل <bdi dir="ltr">2⁵</bdi> چند است؟</label><input id="s02-q1" class="input-num" placeholder="مثلاً 32"></div>
+          <div class="well field"><label for="s02-q2">۲) مقدار <bdi dir="ltr">2⁻²</bdi> را بنویس:</label><input id="s02-q2" class="input-num" placeholder="1/4 یا 0.25"></div>
+          <div class="well field"><label for="s02-q3">۳) <bdi dir="ltr">10³ × 10² = 10^?</bdi></label><input id="s02-q3" class="input-num" placeholder="توان؟"></div>
+          <div class="well field"><label for="s02-q4">۴) <bdi dir="ltr">(3²)³ = 3^?</bdi></label><input id="s02-q4" class="input-num" placeholder="توان؟"></div>
+          <div class="well field"><label for="s02-q5">۵) ۳ بار متوالی دوبرابر شدن = چند برابر؟</label><input id="s02-q5" class="input-num" placeholder="عدد؟"></div>
+        </div>
+        <div><button type="button" class="btn btn-primary" onclick="checkS02()">بررسی ابزارهای توانی</button></div>
+        <div id="fb-s02" class="feedback-box"></div>
+        <div id="s02-remedy" class="panel-soft" style="display:none; border-color:var(--warning);">
+          <strong style="color:var(--warning);">مرور سریع توان منفی و قوانین توان:</strong>
+          <p style="margin:0;">توان منفی یعنی معکوس: <bdi dir="ltr">2⁻² = 1 / 2² = 0.25</bdi>. در ضرب هم‌پایه توان‌ها جمع (<bdi dir="ltr">3+2=5</bdi>) و در توانِ توان ضرب (<bdi dir="ltr">2×3=6</bdi>) می‌شوند.</p>
+        </div>
+      </section>
+
+      <!-- ==================== S03 ==================== -->
+      <section class="slide-panel" id="slide-S03">
+        <div class="slide-head"><div><span class="slide-kicker">S03 • M1. توان را معکوس کن</span><h2 class="slide-title">ویدئوی ویروسی: پیش‌بینی کن</h2><p class="slide-sub">ساعت صفر: ۱ نفر؛ هر ساعت دو برابر می‌شود</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <p style="margin:0;">قبل از حساب‌کردن، حدس بزن بعد از چند ساعت تعداد بازدیدها به ۱٬۰۰۰٬۰۰۰ می‌رسد؟</p>
+            <div class="field">
+              <label for="s03-pred">حدس تو: <strong id="s03-pred-lbl" class="exp-hl">15 ساعت</strong></label>
+              <input type="range" id="s03-pred" min="1" max="100" value="15" oninput="updateS03Pred(this.value)">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runS03Simulation()">ثبت حدس و مشاهده رشد واقعی</button>
+            <div id="fb-s03" class="feedback-box"></div>
+          </div>
+          <div class="well">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>شبیه‌ساز رشد ساعتی</span><span id="s03-sim-readout" class="math-ltr exp-hl">t = 0h → 1</span></div>
+            <div class="svg-box" id="s03-svg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S04 ==================== -->
+      <section class="slide-panel" id="slide-S04">
+        <div class="slide-head"><div><span class="slide-kicker">S04 • M1. توان را معکوس کن</span><h2 class="slide-title">جدول معکوس و دو مقیاس</h2><p class="slide-sub">کشف پرسش معکوس توان و مقایسه مقیاس خطی و لگاریتمی</p></div></div>
+        <div class="split-grid">
+          <div>
+            <div class="data-table-wrap" style="max-height:270px; overflow-y:auto;">
+              <table class="data-table"><thead><tr><th>ساعت (<bdi dir="ltr">n</bdi>)</th><th>بازدید (<bdi dir="ltr">2ⁿ</bdi>)</th></tr></thead><tbody id="s04-tbody"></tbody></table>
+            </div>
+            <div style="margin-top:8px;"><button type="button" class="btn btn-sm btn-teal" id="s04-scale-btn" onclick="toggleS04Scale()">تغییر به مقیاس لگاریتمی</button></div>
+            <div class="svg-box" id="s04-svg" style="margin-top:8px;"></div>
+          </div>
+          <div class="panel-soft">
+            <div class="field"><label for="s04-q1">۱) کدام ساعت دقیقاً ۶۴ بیننده دارد؟</label><input id="s04-q1" class="input-num"></div>
+            <div class="field"><label for="s04-q2">۲) کدام ساعت دقیقاً ۱۰۲۴ بیننده دارد؟</label><input id="s04-q2" class="input-num"></div>
+            <div class="field">
+              <label>۳) ۱٬۰۰۰٬۰۰۰ بین کدام دو ساعت است؟</label>
+              <div class="input-row">
+                <input id="s04-q3a" class="input-num" style="max-width:95px;" placeholder="کمتر" aria-label="ساعت کمتر">
+                <span>تا</span>
+                <input id="s04-q3b" class="input-num" style="max-width:95px;" placeholder="بیشتر" aria-label="ساعت بیشتر">
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkS04()">ثبت کشف معکوس</button>
+            <div id="fb-s04" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S05 ==================== -->
+      <section class="slide-panel" id="slide-S05">
+        <div class="slide-head"><div><span class="slide-kicker">S05 • M1. توان را معکوس کن</span><h2 class="slide-title">ماشین پرسش توان</h2><p class="slide-sub">پیدا کن چه توانی از ۲، هر عدد هدف را می‌سازد (حتی اعشاری و منفی)</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span>هدف <strong id="s05-tidx">۱</strong> از ۴:</span>
+              <span class="badge-chip math-ltr" id="s05-target-chip">هدف = 32</span>
+            </div>
+            <div class="field"><label for="s05-n-slider">اسلایدر توان <bdi dir="ltr">n</bdi>:</label><input type="range" id="s05-n-slider" min="-5" max="22" step="0.01" value="1" oninput="syncS05FromSlider(this.value)"></div>
+            <div class="input-row">
+              <div class="field" style="margin:0;"><label for="s05-n-num">مقدار دقیق <bdi dir="ltr">n</bdi>:</label><input type="number" id="s05-n-num" class="input-num" step="0.01" min="-5" max="22" value="1" oninput="syncS05FromNum(this.value)"></div>
+              <div class="well" style="flex:1; text-align:center;"><div style="font-size:0.78rem; color:var(--on-surface-variant);">خروجی <bdi dir="ltr">2ⁿ</bdi></div><div id="s05-out" class="math-ltr exp-hl" style="font-size:1.15rem; font-weight:700;">2.000</div></div>
+            </div>
+            <div class="input-row">
+              <button type="button" class="btn btn-primary" onclick="lockS05Target()">ثبت این هدف</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="nextS05Target()">هدف بعدی</button>
+            </div>
+            <div id="fb-s05" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s05-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S06 ==================== -->
+      <section class="slide-panel" id="slide-S06">
+        <div class="slide-head"><div><span class="slide-kicker">S06 • M1. توان را معکوس کن</span><h2 class="slide-title">نام این پرسش، لگاریتم است</h2><p class="slide-sub">از صورت توانی به زبان لگاریتمی</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="well math-ltr" style="text-align:center; font-size:1.25rem; font-weight:700;">
+              <span class="log-hl">log</span><sub class="exp-hl">b</sub>(a) = <span class="log-hl">x</span> &nbsp;⇔&nbsp; <span class="exp-hl">b</span><sup><span class="log-hl">x</span></sup> = a
+            </div>
+            <p style="margin:0;">لگاریتم می‌پرسد: «مبنا (<bdi dir="ltr">b</bdi>) را به چه توانی برسانیم تا به <bdi dir="ltr">a</bdi> برسیم؟»</p>
+            <div class="field"><label for="s06-nick">نام پیشنهادی خودت برای این عمل (اختیاری):</label><input id="s06-nick" class="input-text" placeholder="مثلاً توان‌یاب"></div>
+          </div>
+          <div class="panel-soft">
+            <strong>الگوی تبدیل <bdi dir="ltr">2³ = 8</bdi> را کامل کن:</strong>
+            <div class="input-row" style="direction:ltr; justify-content:center; align-items:center; background:var(--background); padding:12px; border-radius:var(--rounded); border:var(--hairline);">
+              <span class="log-hl" style="font-weight:700;">log</span>
+              <select id="s06-b" class="input-select" style="width:70px;" aria-label="مبنا"><option value="">؟</option><option value="2">2</option><option value="3">3</option><option value="8">8</option></select>
+              <span>(</span>
+              <select id="s06-a" class="input-select" style="width:70px;" aria-label="عدد موردنظر"><option value="">؟</option><option value="2">2</option><option value="3">3</option><option value="8">8</option></select>
+              <span>) =</span>
+              <select id="s06-x" class="input-select" style="width:70px;" aria-label="توان"><option value="">؟</option><option value="2">2</option><option value="3">3</option><option value="8">8</option></select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkS06()">بررسی الگوی لگاریتم</button>
+            <div id="fb-s06" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S07 ==================== -->
+      <section class="slide-panel" id="slide-S07">
+        <div class="slide-head"><div><span class="slide-kicker">S07 • M2. لگاریتم یعنی پرسش توان</span><h2 class="slide-title">مبدل دوطرفه</h2><p class="slide-sub">ابتدا کارت توانی و سپس کارت لگاریتمی هم‌ارزش را لمس کن</p></div></div>
+        <div class="match-columns">
+          <div style="display:flex; flex-direction:column; gap:8px;" id="s07-left">
+            <button type="button" class="match-card" id="s07-l-0" onclick="pickS07Left(0)">3⁴ = 81</button>
+            <button type="button" class="match-card" id="s07-l-1" onclick="pickS07Left(1)">10⁻² = 0.01</button>
+            <button type="button" class="match-card" id="s07-l-2" onclick="pickS07Left(2)">2⁻³ = 1/8</button>
+            <button type="button" class="match-card" id="s07-l-3" onclick="pickS07Left(3)">4^(1/2) = 2</button>
+            <button type="button" class="match-card" id="s07-l-4" onclick="pickS07Left(4)">(1/2)³ = 1/8</button>
+            <button type="button" class="match-card" id="s07-l-5" onclick="pickS07Left(5)">5⁰ = 1</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;" id="s07-right">
+            <button type="button" class="match-card" id="s07-r-3" onclick="pickS07Right(3)">log₄ 2 = 1/2</button>
+            <button type="button" class="match-card" id="s07-r-0" onclick="pickS07Right(0)">log₃ 81 = 4</button>
+            <button type="button" class="match-card" id="s07-r-5" onclick="pickS07Right(5)">log₅ 1 = 0</button>
+            <button type="button" class="match-card" id="s07-r-1" onclick="pickS07Right(1)">log₁₀ 0.01 = −2</button>
+            <button type="button" class="match-card" id="s07-r-4" onclick="pickS07Right(4)">log₁/₂(1/8) = 3</button>
+            <button type="button" class="match-card" id="s07-r-2" onclick="pickS07Right(2)">log₂(1/8) = −3</button>
+          </div>
+        </div>
+        <div id="fb-s07" class="feedback-box"></div>
+      </section>
+
+      <!-- ==================== S08 ==================== -->
+      <section class="slide-panel" id="slide-S08">
+        <div class="slide-head"><div><span class="slide-kicker">S08 • M2. لگاریتم یعنی پرسش توان</span><h2 class="slide-title">نردبان محاسبه ذهنی</h2><p class="slide-sub">پنج پله از توان‌های ساده تا مبنای کسری</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s08-conf">اطمینان پیش از پاسخ (۱ تا ۵): <strong id="s08-cval" class="exp-hl">۳</strong></label><input type="range" id="s08-conf" min="1" max="5" value="3" oninput="setText('s08-cval', this.value)"></div>
+            <div class="input-row" style="justify-content:space-between;"><label for="s08-i-0" class="math-ltr log-hl">پله ۱: log₂ 32 =</label><input id="s08-i-0" class="input-num" placeholder="پاسخ؟"></div>
+            <div class="input-row" style="justify-content:space-between;"><label for="s08-i-1" class="math-ltr log-hl">پله ۲: log₃ 81 =</label><input id="s08-i-1" class="input-num" placeholder="پاسخ؟"></div>
+            <div class="input-row" style="justify-content:space-between;"><label for="s08-i-2" class="math-ltr log-hl">پله ۳: log₁₀ 0.001 =</label><input id="s08-i-2" class="input-num" placeholder="پاسخ؟"></div>
+            <div class="input-row" style="justify-content:space-between;"><label for="s08-i-3" class="math-ltr log-hl">پله ۴: log₁/₂ 8 =</label><input id="s08-i-3" class="input-num" placeholder="پاسخ؟"></div>
+            <div class="input-row" style="justify-content:space-between;"><label for="s08-i-4" class="math-ltr log-hl">پله ۵: log₄ 2 =</label><input id="s08-i-4" class="input-num" placeholder="پاسخ؟"></div>
+            <button type="button" class="btn btn-primary" onclick="checkS08()">بررسی پله‌های نردبان</button>
+            <div id="fb-s08" class="feedback-box"></div>
+            <div class="hint-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:0.84rem;">راهنمای پلکانی</span><button type="button" class="btn btn-sm btn-ghost" onclick="revealHintS08()">نمایش سرنخ</button></div>
+              <div id="s08-hint-out" style="font-size:0.86rem; color:var(--warning);"></div>
+            </div>
+          </div>
+          <div class="well"><div class="svg-box" id="s08-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S09 ==================== -->
+      <section class="slide-panel" id="slide-S09">
+        <div class="slide-head"><div><span class="slide-kicker">S09 • M2. لگاریتم یعنی پرسش توان</span><h2 class="slide-title">بازی دو نیم‌کردن (تنصیف بازه)</h2><p class="slide-sub">بازه <bdi dir="ltr">[3, 4]</bdi> را نصف کن تا <bdi dir="ltr">log₂ 10</bdi> را با دو رقم اعشار بیابی</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="well" style="text-align:center;">
+              <div class="math-ltr">بازه: [<span id="s09-a">3.000</span> , <span id="s09-b">4.000</span>]</div>
+              <div class="math-ltr exp-hl" style="font-size:1.1rem;">میانه m = <span id="s09-m">3.500</span> → 2ᵐ ≈ <span id="s09-v">11.314</span></div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);">قدم‌ها: <span id="s09-steps">0</span> / 7</div>
+            </div>
+            <div class="input-row">
+              <button type="button" class="btn btn-primary" onclick="stepS09('high')">2ᵐ بیشتر از ۱۰ است</button>
+              <button type="button" class="btn btn-teal" onclick="stepS09('low')">2ᵐ کمتر از ۱۰ است</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="resetS09()">شروع دوباره</button>
+            </div>
+            <div id="fb-s09" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s09-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S10 ==================== -->
+      <section class="slide-panel" id="slide-S10">
+        <div class="slide-head"><div><span class="slide-kicker">S10 • M2. لگاریتم یعنی پرسش توان</span><h2 class="slide-title">ایستگاه چک ۱: کلید اول</h2><p class="slide-sub">با ۲ پاسخ درست از ۳ پرسش، کلید اول گاوصندوق باز می‌شود</p></div></div>
+        <div class="card-grid">
+          <div class="well field"><label for="s10-q1">۱) حاصل <bdi dir="ltr">log₅ 125</bdi> چیست؟</label><input id="s10-q1" class="input-num"></div>
+          <div class="well field"><label for="s10-q2">۲) اگر <bdi dir="ltr">3ᵃ = 1/9</bdi>، مقدار <bdi dir="ltr">a</bdi>؟</label><input id="s10-q2" class="input-num"></div>
+          <div class="well field">
+            <label for="s10-q3">۳) <bdi dir="ltr">log₂ 20</bdi> بین کدام دو عدد است؟</label>
+            <select id="s10-q3" class="input-select"><option value="">انتخاب کن</option><option value="3-4">بین ۳ و ۴</option><option value="4-5">بین ۴ و ۵</option><option value="5-6">بین ۵ و ۶</option></select>
+          </div>
+        </div>
+        <div class="field"><label for="s10-refl">با کلمات خودت بگو لگاریتم یعنی چه؟</label><input id="s10-refl" class="input-text" placeholder="لگاریتم پرسشی است درباره..."></div>
+        <div><button type="button" class="btn btn-primary" onclick="checkS10()">آزمایش قفل اول</button></div>
+        <div id="fb-s10" class="feedback-box"></div>
+      </section>
+
+      <!-- ==================== S11 ==================== -->
+      <section class="slide-panel" id="slide-S11">
+        <div class="slide-head"><div><span class="slide-kicker">S11 • M3. آینه توان و لگاریتم</span><h2 class="slide-title">ستون‌ها را جابه‌جا کن</h2><p class="slide-sub">تغییر شکل نمودار هنگام جابه‌جایی <bdi dir="ltr">(n, 2ⁿ)</bdi> به <bdi dir="ltr">(2ⁿ, n)</bdi></p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <p style="margin:0;">پیش‌بینی کن اگر جای مختصات عوض شود، نقطه‌های جدید چه شکلی می‌سازند؟</p>
+            <div class="choice-list" id="s11-choices">
+              <button type="button" class="choice-btn" onclick="pickS11('slow', this)">منحنی صعودی که به تدریج کندتر بالا می‌رود</button>
+              <button type="button" class="choice-btn" onclick="pickS11('down', this)">منحنی نزولی به سمت محور افقی</button>
+              <button type="button" class="choice-btn" onclick="pickS11('ushape', this)">منحنی U شکل</button>
+            </div>
+            <button type="button" class="btn btn-teal" onclick="animateS11Swap()">مختصات را جابه‌جا کن!</button>
+            <div id="fb-s11" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s11-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S12 ==================== -->
+      <section class="slide-panel" id="slide-S12">
+        <div class="slide-head"><div><span class="slide-kicker">S12 • M3. آینه توان و لگاریتم</span><h2 class="slide-title">آینه y = x</h2><p class="slide-sub">تقارن هندسی نمودار <bdi dir="ltr">2ˣ</bdi> و <bdi dir="ltr">log₂ x</bdi></p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s12-x">نقطه <bdi dir="ltr">A</bdi> روی <bdi dir="ltr">2ˣ</bdi>: <strong id="s12-aval" class="math-ltr exp-hl">A = (3.0, 8.0)</strong></label><input type="range" id="s12-x" min="-2" max="3.2" step="0.1" value="3" oninput="updateS12Graph(this.value)"></div>
+            <div class="well math-ltr" style="text-align:center;">تصویر آینه‌ای: <span id="s12-aprime" class="log-hl">A' = (8.0, 3.0)</span></div>
+            <div class="field"><label for="s12-q">مختصات <bdi dir="ltr">A'</bdi> برای <bdi dir="ltr">A = (3, 8)</bdi>:</label><input id="s12-q" class="input-text math-ltr" style="max-width:140px;" placeholder="8,3"></div>
+            <label><input type="checkbox" id="s12-c1"> دامنه و برد با هم جابه‌جا می‌شوند</label>
+            <label><input type="checkbox" id="s12-c2"> نقطه <bdi dir="ltr">(0, 1)</bdi> به <bdi dir="ltr">(1, 0)</bdi> می‌رود</label>
+            <label><input type="checkbox" id="s12-c3"> محور <bdi dir="ltr">x</bdi> به محور <bdi dir="ltr">y</bdi> تبدیل می‌شود</label>
+            <button type="button" class="btn btn-primary" onclick="checkS12()">ثبت تحلیل آینه</button>
+            <div id="fb-s12" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s12-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S13 ==================== -->
+      <section class="slide-panel" id="slide-S13">
+        <div class="slide-head"><div><span class="slide-kicker">S13 • M3. آینه توان و لگاریتم</span><h2 class="slide-title">اثر مبنا: کلید دوم</h2><p class="slide-sub">مقایسه نمودار برای مبناهای مختلف و دریافت کلید دوم</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s13-b">مبنای <bdi dir="ltr">b</bdi>: <strong id="s13-bval" class="math-ltr exp-hl">b = 2.0</strong></label><input type="range" id="s13-b" min="0.2" max="10" step="0.1" value="2" oninput="updateS13Graph(this.value)"></div>
+            <label><input type="checkbox" id="s13-o1"> نمودار لگاریتم همیشه از <bdi dir="ltr">(1, 0)</bdi> می‌گذرد</label>
+            <label><input type="checkbox" id="s13-o2"> نمودار لگاریتم از <bdi dir="ltr">(0, 1)</bdi> می‌گذرد</label>
+            <label><input type="checkbox" id="s13-o3"> اگر <bdi dir="ltr">b &gt; 1</bdi> باشد صعودی است</label>
+            <label><input type="checkbox" id="s13-o4"> اگر <bdi dir="ltr">0 &lt; b &lt; 1</bdi> باشد نزولی است</label>
+            <label><input type="checkbox" id="s13-o5"> دامنه لگاریتم همه اعداد حقیقی است</label>
+            <button type="button" class="btn btn-primary" onclick="checkS13()">تایید و دریافت کلید دوم</button>
+            <div id="fb-s13" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s13-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S14 ==================== -->
+      <section class="slide-panel" id="slide-S14">
+        <div class="slide-head"><div><span class="slide-kicker">S14 • M4. قوانین لگاریتم</span><h2 class="slide-title">جدول ضرب، توان جمع</h2><p class="slide-sub">محاسبه <bdi dir="ltr">32 × 128</bdi> با جدول توان‌های دو</p></div></div>
+        <div class="split-grid">
+          <div class="data-table-wrap"><table class="data-table"><thead><tr><th>توان</th><th>مقدار</th><th><bdi dir="ltr">log₂</bdi></th></tr></thead><tbody id="s14-tbody"></tbody></table></div>
+          <div class="panel-soft">
+            <div class="well math-ltr" style="text-align:center;">
+              log₂(32 × 128) = log₂ 32
+              <select id="s14-op" class="input-select" style="width:70px; display:inline-block;" aria-label="عملگر بین دو لگاریتم"><option value="">؟</option><option value="+">+</option><option value="-">−</option><option value="*">×</option></select>
+              log₂ 128
+            </div>
+            <div class="field"><label for="s14-ans">حاصل <bdi dir="ltr">32 × 128 = 2¹²</bdi>:</label><input id="s14-ans" class="input-num" placeholder="4096"></div>
+            <button type="button" class="btn btn-primary" onclick="checkS14()">ثبت قانون ضرب</button>
+            <div id="fb-s14" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S15 ==================== -->
+      <section class="slide-panel" id="slide-S15">
+        <div class="slide-head"><div><span class="slide-kicker">S15 • M4. قوانین لگاریتم</span><h2 class="slide-title">تقسیم و توان: دو کشف دیگر</h2><p class="slide-sub">کشف قانون خارج‌قسمت و قانون توان</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="well">
+              <div class="math-ltr">512 ÷ 16 = 2⁹ ÷ 2⁴ = 2⁵ = 32</div>
+              <div class="field" style="margin-top:6px;"><label for="s15-div">قانون تقسیم <bdi dir="ltr">log₂(a / b) =</bdi></label><select id="s15-div" class="input-select"><option value="">انتخاب فرضیه</option><option value="sub">log₂ a − log₂ b</option><option value="div">log₂ a ÷ log₂ b</option></select></div>
+            </div>
+            <div class="well">
+              <div class="math-ltr">8⁴ = (2³)⁴ = 2¹² = 4096</div>
+              <div class="field" style="margin-top:6px;"><label for="s15-pow">قانون توان <bdi dir="ltr">log₂(aᵏ) =</bdi></label><select id="s15-pow" class="input-select"><option value="">انتخاب فرضیه</option><option value="mul">k · log₂ a</option><option value="pow">(log₂ a)ᵏ</option></select></div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkS15()">آزمایش دو فرضیه</button>
+            <div id="fb-s15" class="feedback-box"></div>
+          </div>
+          <div class="well"><div id="s15-tester" class="math-ltr" style="font-size:0.9rem; line-height:1.8;">برای مشاهده مقایسه عددی دو طرف تساوی، فرضیه‌ها را انتخاب و بررسی کن.</div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S16 ==================== -->
+      <section class="slide-panel" id="slide-S16">
+        <div class="slide-head"><div><span class="slide-kicker">S16 • M4. قوانین لگاریتم</span><h2 class="slide-title">چرا درست است؟ ساختن اثبات</h2><p class="slide-sub">فرض کن <bdi dir="ltr">log_b x = m</bdi> و <bdi dir="ltr">log_b y = n</bdi></p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log_b(xy) = m + n</span><select id="s16-o-3" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">x = bᵐ , y = bⁿ</span><select id="s16-o-1" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">= log_b x + log_b y</span><select id="s16-o-4" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">xy = bᵐ⁺ⁿ</span><select id="s16-o-2" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="well math-ltr">x / y = b<sup>m <select id="s16-sign" class="input-select" style="width:68px; display:inline-block;" aria-label="علامت تقسیم"><option value="">؟</option><option value="-">−</option><option value="+">+</option></select> n</sup></div>
+            <button type="button" class="btn btn-primary" onclick="checkS16()">بررسی اثبات</button>
+            <div id="fb-s16" class="feedback-box"></div>
+          </div>
+          <div class="well"><strong style="color:var(--tertiary);">زنجیره استدلال:</strong><div id="s16-chain" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S17 ==================== -->
+      <section class="slide-panel" id="slide-S17">
+        <div class="slide-head"><div><span class="slide-kicker">S17 • M4. قوانین لگاریتم</span><h2 class="slide-title">شکارچی خطا</h2><p class="slide-sub">درست یا نادرست؟ تله‌های رایج لگاریتم را شکار کن</p></div></div>
+        <div class="card-grid">
+          <div class="well"><div class="math-ltr">۱) log(a + b) = log a + log b</div><select id="s17-c-0" class="input-select" aria-label="پرونده ۱"><option value="">انتخاب</option><option value="true">درست</option><option value="false">نادرست</option></select></div>
+          <div class="well"><div class="math-ltr">۲) log(ab) = log a + log b</div><select id="s17-c-1" class="input-select" aria-label="پرونده ۲"><option value="">انتخاب</option><option value="true">درست</option><option value="false">نادرست</option></select></div>
+          <div class="well"><div class="math-ltr">۳) log(a / b) = log a − log b</div><select id="s17-c-2" class="input-select" aria-label="پرونده ۳"><option value="">انتخاب</option><option value="true">درست</option><option value="false">نادرست</option></select></div>
+          <div class="well"><div class="math-ltr">۴) log a / log b = log(a − b)</div><select id="s17-c-3" class="input-select" aria-label="پرونده ۴"><option value="">انتخاب</option><option value="true">درست</option><option value="false">نادرست</option></select></div>
+          <div class="well"><div class="math-ltr">۵) log(aᵏ) = k · log a</div><select id="s17-c-4" class="input-select" aria-label="پرونده ۵"><option value="">انتخاب</option><option value="true">درست</option><option value="false">نادرست</option></select></div>
+          <div class="well"><div class="math-ltr">۶) (log a)ᵏ = k · log a</div><select id="s17-c-5" class="input-select" aria-label="پرونده ۶"><option value="">انتخاب</option><option value="true">درست</option><option value="false">نادرست</option></select></div>
+        </div>
+        <div class="panel-soft">
+          <div class="input-row">
+            <div class="field"><label for="s17-a">آزمایش مثال نقض <bdi dir="ltr">a</bdi>:</label><input id="s17-a" class="input-num" value="2"></div>
+            <div class="field"><label for="s17-b">مقدار <bdi dir="ltr">b</bdi>:</label><input id="s17-b" class="input-num" value="2"></div>
+            <button type="button" class="btn btn-teal" onclick="evalS17Counter()">محاسبه دو طرف</button>
+          </div>
+          <div id="s17-counter-out" class="math-ltr" style="color:var(--tertiary);"></div>
+        </div>
+        <div><button type="button" class="btn btn-primary" onclick="checkS17()">ثبت پرونده‌ها</button></div>
+        <div id="fb-s17" class="feedback-box"></div>
+      </section>
+
+      <!-- ==================== S18 ==================== -->
+      <section class="slide-panel" id="slide-S18">
+        <div class="slide-head"><div><span class="slide-kicker">S18 • M4. قوانین لگاریتم</span><h2 class="slide-title">مسئله ترکیبی و کلید سوم</h2><p class="slide-sub">با <bdi dir="ltr">log₂ 3 ≈ 1.585</bdi> و <bdi dir="ltr">log₂ 5 ≈ 2.322</bdi> چهار مقدار را بساز</p></div></div>
+        <div class="card-grid">
+          <div class="well field"><label for="s18-1">۱) <bdi dir="ltr">log₂ 15 =</bdi></label><input id="s18-1" class="input-num" placeholder="≈ 3.907"></div>
+          <div class="well field"><label for="s18-2">۲) <bdi dir="ltr">log₂(9 / 5) =</bdi></label><input id="s18-2" class="input-num" placeholder="≈ 0.848"></div>
+          <div class="well field"><label for="s18-3">۳) <bdi dir="ltr">log₂ 45 =</bdi></label><input id="s18-3" class="input-num" placeholder="≈ 5.492"></div>
+          <div class="well field"><label for="s18-4">۴) <bdi dir="ltr">log₂ 0.6 =</bdi></label><input id="s18-4" class="input-num" placeholder="≈ -0.737"></div>
+        </div>
+        <div class="field"><label for="s18-refl">کدام قانون بیشترین کمک را کرد و چرا؟</label><input id="s18-refl" class="input-text" placeholder="توضیح کوتاه تو..."></div>
+        <div><button type="button" class="btn btn-primary" onclick="checkS18()">باز کردن قفل سوم</button></div>
+        <div id="fb-s18" class="feedback-box"></div>
+      </section>
+
+      <!-- ==================== S19 ==================== -->
+      <section class="slide-panel" id="slide-S19">
+        <div class="slide-head"><div><span class="slide-kicker">S19 • M5. مرزهای لگاریتم</span><h2 class="slide-title">صفر و یک: دو مقدار ثابت</h2><p class="slide-sub">الگوی تقسیم بر ۲ و مقادیر <bdi dir="ltr">log_b 1</bdi> و <bdi dir="ltr">log_b b</bdi></p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <p style="margin:0;"><bdi dir="ltr">2³=8 → 2²=4 → 2¹=2 → 2⁰=1</bdi></p>
+            <div class="field"><label for="s19-b">مبنای <bdi dir="ltr">b</bdi>: <strong id="s19-bval" class="math-ltr exp-hl">b = 2.0</strong></label><input type="range" id="s19-b" min="0.2" max="10" step="0.1" value="2" oninput="updateS19(this.value)"></div>
+            <div class="well math-ltr" id="s19-live" style="text-align:center;">log₂.₀(1) = 0 | log₂.₀(2.0) = 1</div>
+          </div>
+          <div class="panel-soft">
+            <div class="field"><label for="s19-q1"><bdi dir="ltr">log_b 1 =</bdi></label><input id="s19-q1" class="input-num"></div>
+            <div class="field"><label for="s19-q2"><bdi dir="ltr">log_b b =</bdi></label><input id="s19-q2" class="input-num"></div>
+            <div class="field"><label for="s19-q3"><bdi dir="ltr">log_b(bᵏ) =</bdi> (فقط حرف k)</label><input id="s19-q3" class="input-num"></div>
+            <button type="button" class="btn btn-primary" onclick="checkS19()">بررسی قواعد ثابت</button>
+            <div id="fb-s19" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S20 ==================== -->
+      <section class="slide-panel" id="slide-S20">
+        <div class="slide-head"><div><span class="slide-kicker">S20 • M5. مرزهای لگاریتم</span><h2 class="slide-title">چرا لگاریتم عدد منفی نداریم؟</h2><p class="slide-sub">شرط‌های قلمرو: <bdi dir="ltr">x &gt; 0 , b &gt; 0 , b ≠ 1</bdi></p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s20-n">آزمایش <bdi dir="ltr">2ⁿ</bdi>: <strong id="s20-nval" class="math-ltr exp-hl">n = -3.0 → 2ⁿ = 0.125</strong></label><input type="range" id="s20-n" min="-10" max="5" step="0.2" value="-3" oninput="updateS20(this.value)"></div>
+            <div class="svg-box" id="s20-svg"></div>
+          </div>
+          <div class="panel-soft">
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log₂ 8</span><select id="s20-s-0" class="input-select" style="width:140px;" aria-label="وضعیت log2 8"><option value="">انتخاب</option><option value="true">تعریف می‌شود</option><option value="false">تعریف نمی‌شود</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log₂ 0</span><select id="s20-s-1" class="input-select" style="width:140px;" aria-label="وضعیت log2 0"><option value="">انتخاب</option><option value="true">تعریف می‌شود</option><option value="false">تعریف نمی‌شود</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log₅(−25)</span><select id="s20-s-2" class="input-select" style="width:140px;" aria-label="وضعیت log5 -25"><option value="">انتخاب</option><option value="true">تعریف می‌شود</option><option value="false">تعریف نمی‌شود</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log₁ 7</span><select id="s20-s-3" class="input-select" style="width:140px;" aria-label="وضعیت log1 7"><option value="">انتخاب</option><option value="true">تعریف می‌شود</option><option value="false">تعریف نمی‌شود</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log₋₂ 4</span><select id="s20-s-4" class="input-select" style="width:140px;" aria-label="وضعیت log-2 4"><option value="">انتخاب</option><option value="true">تعریف می‌شود</option><option value="false">تعریف نمی‌شود</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log₁/₂ 8</span><select id="s20-s-5" class="input-select" style="width:140px;" aria-label="وضعیت log1/2 8"><option value="">انتخاب</option><option value="true">تعریف می‌شود</option><option value="false">تعریف نمی‌شود</option></select></div>
+            <button type="button" class="btn btn-primary" onclick="checkS20()">ثبت مرزهای قلمرو</button>
+            <div id="fb-s20" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S21 ==================== -->
+      <section class="slide-panel" id="slide-S21">
+        <div class="slide-head"><div><span class="slide-kicker">S21 • M6. تغییر پایه</span><h2 class="slide-title">ماشین‌حساب فقط log و ln دارد</h2><p class="slide-sub">کشف و اثبات فرمول تغییر پایه</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="well math-ltr" style="font-size:0.88rem; line-height:1.8;">
+              <div>log₂ 10 ≈ 3.3219</div>
+              <div>1) log(10)/log(2) = 3.3219 ✓</div>
+              <div>2) log(2)/log(10) = 0.3010</div>
+              <div>3) log(10)−log(2) = 0.6990</div>
+            </div>
+            <div class="field"><label for="s21-pick">فرمول صحیح <bdi dir="ltr">log_b x</bdi>:</label><select id="s21-pick" class="input-select"><option value="">انتخاب کن</option><option value="1">log x / log b</option><option value="2">log b / log x</option><option value="3">log x − log b</option></select></div>
+          </div>
+          <div class="panel-soft">
+            <strong>مراحل اثبات را از ۱ تا ۴ مرتب کن:</strong>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">log_c(bʸ) = log_c x</span><select id="s21-o-3" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">y = log_b x</span><select id="s21-o-1" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">y · log_c b = log_c x</span><select id="s21-o-4" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">bʸ = x</span><select id="s21-o-2" class="input-select" style="width:74px;" aria-label="شماره مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <button type="button" class="btn btn-primary" onclick="checkS21()">تایید تغییر پایه</button>
+            <div id="fb-s21" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S22 ==================== -->
+      <section class="slide-panel" id="slide-S22">
+        <div class="slide-head"><div><span class="slide-kicker">S22 • M6. تغییر پایه</span><h2 class="slide-title">log، ln و نشان ابزار</h2><p class="slide-sub">محاسبه با مبنای ۱۰ و <bdi dir="ltr">e ≈ 2.718</bdi></p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s22-1">۱) <bdi dir="ltr">log₂ 100 ≈</bdi></label><input id="s22-1" class="input-num" placeholder="≈ 6.64"></div>
+            <div class="field"><label for="s22-2">۲) <bdi dir="ltr">log₃ 50 ≈</bdi></label><input id="s22-2" class="input-num" placeholder="≈ 3.56"></div>
+            <div class="field"><label for="s22-3">۳) <bdi dir="ltr">log₅ 0.2 =</bdi></label><input id="s22-3" class="input-num" placeholder="دقیق؟"></div>
+            <button type="button" class="btn btn-teal" onclick="checkS22()">بررسی و دریافت نشان ابزار</button>
+            <div id="fb-s22" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s22-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S23 ==================== -->
+      <section class="slide-panel" id="slide-S23">
+        <div class="slide-head"><div><span class="slide-kicker">S23 • M7. لگاریتم در جهان واقعی</span><h2 class="slide-title">زلزله: مقیاس ریشتر</h2><p class="slide-sub"><bdi dir="ltr">M = log₁₀(A / A₀)</bdi> — هر یک واحد، ۱۰ برابر دامنه</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s23-m1">زلزله اول (<bdi dir="ltr">M₁</bdi>): <strong id="s23-m1v" class="exp-hl">5</strong></label><input type="range" id="s23-m1" min="4" max="8" step="1" value="5" oninput="updateS23()"></div>
+            <div class="field"><label for="s23-m2">زلزله دوم (<bdi dir="ltr">M₂</bdi>): <strong id="s23-m2v" class="log-hl">7</strong></label><input type="range" id="s23-m2" min="4" max="8" step="1" value="7" oninput="updateS23()"></div>
+            <div class="well math-ltr" id="s23-ratio" style="text-align:center;">A₂ / A₁ = 10^(7−5) = 100 برابر</div>
+            <div class="field"><label for="s23-q">دامنه زلزله ۸ ریشتری نسبت به ۶ ریشتری چند برابر است؟</label><input id="s23-q" class="input-num"></div>
+            <button type="button" class="btn btn-primary" onclick="checkS23()">ثبت پاسخ ریشتر</button>
+            <div id="fb-s23" class="feedback-box"></div>
+          </div>
+          <div class="well">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span>نمودار میله‌ای</span>
+              <button type="button" class="btn btn-sm btn-teal" id="s23-mode-btn" onclick="toggleS23Mode()">نمایش با مقیاس لگاریتمی</button>
+            </div>
+            <div class="svg-box" id="s23-svg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S24 ==================== -->
+      <section class="slide-panel" id="slide-S24">
+        <div class="slide-head"><div><span class="slide-kicker">S24 • M7. لگاریتم در جهان واقعی</span><h2 class="slide-title">دسی‌بل و pH</h2><p class="slide-sub">دو مقیاس علمی برای جمع‌وجور کردن اعداد وسیع</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s24-q1">۱) افزایش دسی‌بل با دو برابر شدن شدت صدا (<bdi dir="ltr">10 log₁₀ 2 ≈</bdi>):</label><input id="s24-q1" class="input-num" placeholder="≈ 3"></div>
+            <div class="field"><label for="s24-q2">۲) نسبت غلظت <bdi dir="ltr">H⁺</bdi> در <bdi dir="ltr">pH=3</bdi> نسبت به <bdi dir="ltr">pH=5</bdi>:</label><input id="s24-q2" class="input-num" placeholder="100"></div>
+          </div>
+          <div class="panel-soft">
+            <strong>۳) صداها را از کم‌شدت (۱) تا پرشدت (۵) شماره‌گذاری کن:</strong>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span>ترافیک</span><select id="s24-r-3" class="input-select" style="width:74px;" aria-label="رتبه ترافیک"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span>نجوا</span><select id="s24-r-1" class="input-select" style="width:74px;" aria-label="رتبه نجوا"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span>موتور جت</span><select id="s24-r-5" class="input-select" style="width:74px;" aria-label="رتبه موتور جت"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span>گفت‌وگو</span><select id="s24-r-2" class="input-select" style="width:74px;" aria-label="رتبه گفتگو"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span>کنسرت</span><select id="s24-r-4" class="input-select" style="width:74px;" aria-label="رتبه کنسرت"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option></select></div>
+            <button type="button" class="btn btn-primary" onclick="checkS24()">بررسی دسی‌بل و pH</button>
+            <div id="fb-s24" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S25 ==================== -->
+      <section class="slide-panel" id="slide-S25">
+        <div class="slide-head"><div><span class="slide-kicker">S25 • M7. لگاریتم در جهان واقعی</span><h2 class="slide-title">چند سال تا دو برابر شدن؟ (کلید چهارم)</h2><p class="slide-sub">رشد مرکب سالانه ۷٪ و قاعده ۷۰</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s25-r">نرخ رشد (<bdi dir="ltr">r%</bdi>): <strong id="s25-rval" class="exp-hl">7%</strong></label><input type="range" id="s25-r" min="2" max="15" step="1" value="7" oninput="updateS25Graph(this.value)"></div>
+            <div class="field"><label for="s25-q1">۱) زمان دو برابر شدن برای ۷٪ (<bdi dir="ltr">1.07ᵗ = 2</bdi>):</label><input id="s25-q1" class="input-num" placeholder="≈ 10.24"></div>
+            <div class="field"><label for="s25-q2">۲) فرمول دقیق زمان دو برابر شدن:</label><select id="s25-q2" class="input-select"><option value="">انتخاب</option><option value="log">t = log 2 / log(1 + r)</option><option value="simple">t = 1 / r</option></select></div>
+            <div class="field"><label for="s25-q3">۳) قاعده تقریبی: <bdi dir="ltr">t ≈ □ / r%</bdi></label><input id="s25-q3" class="input-num" placeholder="70"></div>
+            <button type="button" class="btn btn-primary" onclick="checkS25()">دریافت کلید چهارم</button>
+            <div id="fb-s25" class="feedback-box"></div>
+          </div>
+          <div class="well"><div class="svg-box" id="s25-svg"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================== S26 ==================== -->
+      <section class="slide-panel" id="slide-S26">
+        <div class="slide-head"><div><span class="slide-kicker">S26 • M8. حل معادله</span><h2 class="slide-title">معادله‌های نمایی</h2><p class="slide-sub">هم‌پایه یا ناهم‌خوان؟</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <div class="field"><label for="s26-q1">۱) <bdi dir="ltr">4ˣ = 8 ⇒ x =</bdi></label><input id="s26-q1" class="input-num" placeholder="1.5 یا 3/2"></div>
+            <div class="field"><label for="s26-q2">۲) <bdi dir="ltr">2ˣ = 50 ⇒ x ≈</bdi></label><input id="s26-q2" class="input-num" placeholder="≈ 5.64"></div>
+            <div class="field"><label for="s26-q3">۳) <bdi dir="ltr">3ˣ⁺¹ = 81 ⇒ x =</bdi></label><input id="s26-q3" class="input-num" placeholder="3"></div>
+          </div>
+          <div class="panel-soft">
+            <strong>مراحل حل <bdi dir="ltr">2ˣ = 50</bdi> را مرتب کن:</strong>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">x = ln 50 / ln 2</span><select id="s26-o-3" class="input-select" style="width:74px;" aria-label="ترتیب مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">2ˣ = 50</span><select id="s26-o-1" class="input-select" style="width:74px;" aria-label="ترتیب مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">x ≈ 5.64</span><select id="s26-o-4" class="input-select" style="width:74px;" aria-label="ترتیب مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <div class="input-row well" style="justify-content:space-between; padding:6px 10px;"><span class="math-ltr">x = log₂ 50</span><select id="s26-o-2" class="input-select" style="width:74px;" aria-label="ترتیب مرحله"><option value="">؟</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></div>
+            <button type="button" class="btn btn-primary" onclick="checkS26()">تایید معادله‌های نمایی</button>
+            <div id="fb-s26" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== S27 ==================== -->
+      <section class="slide-panel" id="slide-S27">
+        <div class="slide-head"><div><span class="slide-kicker">S27 • M8. حل معادله</span><h2 class="slide-title">معادله‌های لگاریتمی و تله جواب (کلید پنجم)</h2><p class="slide-sub">همیشه جواب را در دامنه معادله اصلی بررسی کن</p></div></div>
+        <div class="split-grid">
+          <div class="panel-soft">
+            <strong>معادله اول: <bdi dir="ltr" class="log-hl">log₃(x − 1) = 2</bdi></strong>
+            <div class="field"><label for="s27-q1">جواب <bdi dir="ltr">x</bdi>:</label><input id="s27-q1" class="input-num"></div>
+          </div>
+          <div class="panel-soft">
+            <strong>معادله دوم: <bdi dir="ltr" class="log-hl">log₂ x + log₂(x − 2) = 3</bdi></strong>
+            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">معادله درجه دوم دو ریشه ۴ و −۲ می‌دهد؛ کدام معتبر است؟</p>
+            <div class="field"><label for="s27-q2">جواب معتبر <bdi dir="ltr">x</bdi>:</label><input id="s27-q2" class="input-num"></div>
+          </div>
+        </div>
+        <div><button type="button" class="btn btn-primary" onclick="checkS27()">تایید و دریافت کلید پنجم</button></div>
+        <div id="fb-s27" class="feedback-box"></div>
+      </section>
+
+      <!-- ==================== S28 ==================== -->
+      <section class="slide-panel" id="slide-S28">
+        <div class="slide-head"><div><span class="slide-kicker">S28 • M9. ماموریت نهایی</span><h2 class="slide-title">گاوصندوق مقیاس</h2><p class="slide-sub">پنج کلید در دست توست؛ قفل نهایی را باز کن</p></div></div>
+        <div class="panel-soft">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>پاسخ دقیق مسئله ویدئوی ویروسی:</strong>
+            <span class="badge-chip">حدس اولیه تو در S03: <span id="s28-pred-show">15</span> ساعت</span>
+          </div>
+          <p style="margin:4px 0 0;"><bdi dir="ltr" class="log-hl">t = log₂(1,000,000) ≈ 19.93 ساعت</bdi> (۱۹ ساعت و ۵۶ دقیقه)!</p>
+        </div>
+        <div class="card-grid">
+          <div class="well field"><label for="s28-1">الف) مقدار <bdi dir="ltr">log₁/₃ 9</bdi>:</label><input id="s28-1" class="input-num"></div>
+          <div class="well field"><label for="s28-2">ب) ساده کن: <bdi dir="ltr">log₆ 12 + log₆ 3 =</bdi></label><input id="s28-2" class="input-num"></div>
+          <div class="well field"><label for="s28-3">ج) دامنه زلزله ۷ نسبت به ۴ چند برابر؟</label><input id="s28-3" class="input-num"></div>
+          <div class="well field"><label for="s28-4">د) حل معادله <bdi dir="ltr">2ˣ⁺¹ = 20 ⇒ x ≈</bdi></label><input id="s28-4" class="input-num" placeholder="≈ 3.32"></div>
+        </div>
+        <div id="s28-tool-hint" class="well" style="display:none; border-color:var(--tertiary); font-size:0.88rem;"><strong style="color:var(--tertiary);">کمک نشان ابزار (S22):</strong> برای قسمت د، <bdi dir="ltr">x + 1 = ln(20)/ln(2) ≈ 4.322</bdi> است.</div>
+        <div class="field"><label for="s28-refl">جمله پایانی تو: «لگاریتم برای من یعنی ...»</label><input id="s28-refl" class="input-text" placeholder="تعبیر نهایی من از لگاریتم..."></div>
+        <div class="input-row">
+          <button type="button" class="btn btn-primary" onclick="checkS28()">گشودن گاوصندوق مقیاس</button>
+          <button type="button" class="btn btn-teal" id="s28-export" style="display:none;" onclick="exportCertificate()">دانلود کارنامه ماموریت</button>
+        </div>
+        <div id="fb-s28" class="feedback-box"></div>
+      </section>
+
+      <!-- Bottom Slide Navigation -->
+      <div class="slide-nav">
+        <button type="button" id="btn-prev-slide" class="btn" onclick="prevSlide()" disabled>اسلاید قبلی</button>
+        <span id="slide-nav-status" style="font-size:0.85rem; color:var(--on-surface-variant);">اسلاید ۱ از ۲۸</span>
+        <button type="button" id="btn-next-slide" class="btn btn-primary" onclick="nextSlide()" disabled>اسلاید بعدی</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>آزمایشگاه ریاضی کیهانی • آموزش تعاملی لگاریتم</span>
+      <span class="signature">f.rafiei</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const DEFAULT_STATE = {
+      studentName: ``,
+      avatar: `اخترشناس`,
+      currentSlide: 0,
+      completed: {},
+      keys: [false, false, false, false, false],
+      toolBadge: false,
+      hintsUsed: 0,
+      predS03: 15,
+      predS11: ``,
+      s28Score: 0,
+      reflections: {}
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    const SLIDES = [
+      { id: `S01`, mod: `M0. آغاز ماموریت`, title: `پیام رمزی از آزمایشگاه مقیاس` },
+      { id: `S02`, mod: `M0. آغاز ماموریت`, title: `توان‌چک: گرم‌کردن` },
+      { id: `S03`, mod: `M1. توان را معکوس کن`, title: `ویدئوی ویروسی: پیش‌بینی کن` },
+      { id: `S04`, mod: `M1. توان را معکوس کن`, title: `جدول معکوس و دو مقیاس` },
+      { id: `S05`, mod: `M1. توان را معکوس کن`, title: `ماشین پرسش توان` },
+      { id: `S06`, mod: `M1. توان را معکوس کن`, title: `نام این پرسش، لگاریتم است` },
+      { id: `S07`, mod: `M2. لگاریتم یعنی پرسش توان`, title: `مبدل دوطرفه` },
+      { id: `S08`, mod: `M2. لگاریتم یعنی پرسش توان`, title: `نردبان محاسبه ذهنی` },
+      { id: `S09`, mod: `M2. لگاریتم یعنی پرسش توان`, title: `بازی دو نیم‌کردن` },
+      { id: `S10`, mod: `M2. لگاریتم یعنی پرسش توان`, title: `ایستگاه چک ۱: کلید اول` },
+      { id: `S11`, mod: `M3. آینه توان و لگاریتم`, title: `ستون‌ها را جابه‌جا کن` },
+      { id: `S12`, mod: `M3. آینه توان و لگاریتم`, title: `آینه y = x` },
+      { id: `S13`, mod: `M3. آینه توان و لگاریتم`, title: `اثر مبنا: کلید دوم` },
+      { id: `S14`, mod: `M4. قوانین لگاریتم`, title: `جدول ضرب، توان جمع` },
+      { id: `S15`, mod: `M4. قوانین لگاریتم`, title: `تقسیم و توان: دو کشف دیگر` },
+      { id: `S16`, mod: `M4. قوانین لگاریتم`, title: `چرا درست است؟ ساختن اثبات` },
+      { id: `S17`, mod: `M4. قوانین لگاریتم`, title: `شکارچی خطا` },
+      { id: `S18`, mod: `M4. قوانین لگاریتم`, title: `مسئله ترکیبی و کلید سوم` },
+      { id: `S19`, mod: `M5. مرزهای لگاریتم`, title: `صفر و یک: دو مقدار ثابت` },
+      { id: `S20`, mod: `M5. مرزهای لگاریتم`, title: `چرا لگاریتم عدد منفی نداریم؟` },
+      { id: `S21`, mod: `M6. تغییر پایه`, title: `ماشین‌حساب فقط log و ln دارد` },
+      { id: `S22`, mod: `M6. تغییر پایه`, title: `log، ln و نشان ابزار` },
+      { id: `S23`, mod: `M7. لگاریتم در جهان واقعی`, title: `زلزله: مقیاس ریشتر` },
+      { id: `S24`, mod: `M7. لگاریتم در جهان واقعی`, title: `دسی‌بل و pH` },
+      { id: `S25`, mod: `M7. لگاریتم در جهان واقعی`, title: `چند سال تا دو برابر شدن؟` },
+      { id: `S26`, mod: `M8. حل معادله`, title: `معادله‌های نمایی` },
+      { id: `S27`, mod: `M8. حل معادله`, title: `معادله‌های لگاریتمی (کلید پنجم)` },
+      { id: `S28`, mod: `M9. ماموریت نهایی`, title: `گاوصندوق مقیاس` }
+    ];
+
+    /* Persistence */
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {}
+    }
+    async function loadState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+          }
+        }
+      } catch (e) {}
+    }
+
+    /* Music Controller */
+    let musicPlaying = false;
+    let audioCtx = null;
+    let ambientNodes = null;
+    let useSynthFallback = false;
+
+    function startAmbientSynth() {
+      try {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return;
+        if (!audioCtx) audioCtx = new Ctor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (ambientNodes) return;
+        const master = audioCtx.createGain();
+        master.gain.value = 0.04;
+        master.connect(audioCtx.destination);
+        const oscs = [110, 164.81, 220, 277.18].map((f, i) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = f;
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.value = 450;
+          osc.connect(flt);
+          flt.connect(master);
+          osc.start();
+          return osc;
+        });
+        ambientNodes = { master, oscs };
+      } catch (e) {}
+    }
+    function stopAmbientSynth() {
+      if (ambientNodes) {
+        try {
+          ambientNodes.oscs.forEach(o => o.stop());
+          ambientNodes.master.disconnect();
+        } catch (e) {}
+        ambientNodes = null;
+      }
+    }
+    function toggleMusic() {
+      const audio = document.getElementById('bg-music');
+      const btn = document.getElementById('music-toggle');
+      const lbl = document.getElementById('music-label');
+      musicPlaying = !musicPlaying;
+      if (btn) {
+        btn.classList.toggle('is-playing', musicPlaying);
+        btn.setAttribute('aria-pressed', musicPlaying ? 'true' : 'false');
+      }
+      if (lbl) lbl.textContent = musicPlaying ? 'موسیقی: در حال پخش' : 'موسیقی: خاموش';
+      if (musicPlaying) {
+        if (audio && !useSynthFallback) {
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => { useSynthFallback = true; if (musicPlaying) startAmbientSynth(); });
+          }
+        } else {
+          startAmbientSynth();
+        }
+      } else {
+        if (audio) audio.pause();
+        stopAmbientSynth();
+      }
+    }
+
+    /* Helpers */
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    function setFb(id, type, html) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `feedback-box show ${type}`;
+      el.innerHTML = html;
+    }
+    function normNum(val) {
+      if (val === null || val === undefined) return NaN;
+      const fa = '۰۱۲۳۴۵۶۷۸۹';
+      let s = String(val).trim().replace(/[٫,]/g, '.').replace(/−/g, '-');
+      for (let i = 0; i < 10; i++) s = s.replace(new RegExp(fa[i], 'g'), String(i));
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1]) && Number(parts[1]) !== 0) {
+          return Number(parts[0]) / Number(parts[1]);
+        }
+      }
+      return Number(s);
+    }
+
+    /* Navigation & HUD */
+    function updateHUD() {
+      setText('student-badge', appState.studentName ? `${appState.avatar}: ${appState.studentName}` : 'کاوشگر: مهمان');
+      const cur = SLIDES[appState.currentSlide] || SLIDES[0];
+      setText('module-indicator', cur.mod);
+      setText('slide-counter', `${String(appState.currentSlide + 1).padStart(2, '0')} / 28`);
+      setText('slide-nav-status', `اسلاید ${appState.currentSlide + 1} از ۲۸`);
+      const pf = document.getElementById('progress-fill');
+      if (pf) pf.style.width = `${Math.round(((appState.currentSlide + 1) / 28) * 100)}%`;
+
+      for (let i = 0; i < 5; i++) {
+        const kEl = document.getElementById('key-' + (i + 1));
+        if (kEl) kEl.classList.toggle('unlocked', !!appState.keys[i]);
+      }
+      const tb = document.getElementById('tool-badge');
+      if (tb) tb.style.display = appState.toolBadge ? 'inline-flex' : 'none';
+
+      const prevBtn = document.getElementById('btn-prev-slide');
+      const nextBtn = document.getElementById('btn-next-slide');
+      if (prevBtn) prevBtn.disabled = appState.currentSlide === 0;
+      if (nextBtn) {
+        const isLast = appState.currentSlide === 27;
+        const needS01 = appState.currentSlide === 0 && !appState.completed.S01;
+        nextBtn.disabled = isLast || needS01;
+        nextBtn.textContent = isLast ? 'پایان ماموریت' : 'اسلاید بعدی';
+      }
+    }
+
+    function showSlide(idx) {
+      if (idx < 0 || idx >= SLIDES.length) return;
+      appState.currentSlide = idx;
+      SLIDES.forEach((s, i) => {
+        const sec = document.getElementById('slide-' + s.id);
+        if (sec) sec.classList.toggle('active', i === idx);
+      });
+      updateHUD();
+      initSlideVisuals(SLIDES[idx].id);
+      const map = document.getElementById('mission-map');
+      if (map && map.classList.contains('open')) renderMissionMap();
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function prevSlide() { showSlide(appState.currentSlide - 1); }
+    function nextSlide() { showSlide(appState.currentSlide + 1); }
+
+    function markSlideDone(slideId) {
+      appState.completed[slideId] = true;
+      updateHUD();
+      saveState();
+    }
+    function unlockKey(i) {
+      appState.keys[i] = true;
+      updateHUD();
+      saveState();
+    }
+
+    function renderMissionMap() {
+      const grid = document.getElementById('map-grid');
+      if (!grid) return;
+      grid.innerHTML = SLIDES.map((s, idx) => {
+        const done = !!appState.completed[s.id];
+        const act = idx === appState.currentSlide;
+        return `<button type="button" class="map-mod-btn ${act ? 'active' : ''}" onclick="showSlide(${idx})">
+          <div style="display:flex; justify-content:space-between; width:100%; font-size:0.75rem;">
+            <span class="math-ltr" style="color:var(--primary);">${s.id}</span>
+            <span style="color:${done ? 'var(--positive)' : 'var(--on-surface-variant)'};">${done ? 'تکمیل' : s.mod.split('.')[0]}</span>
+          </div>
+          <strong style="font-size:0.86rem;">${s.title}</strong>
+        </button>`;
+      }).join('');
+    }
+    function toggleMissionMap() {
+      const map = document.getElementById('mission-map');
+      const btn = document.getElementById('map-toggle-btn');
+      if (!map || !btn) return;
+      const open = map.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) renderMissionMap();
+    }
+    function handleReset(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'برای پاک‌کردن پیشرفت دوباره بزنید';
+        setTimeout(() => { btn.dataset.armed = 'false'; btn.textContent = 'شروع دوباره دوره'; }, 4000);
+        return;
+      }
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      btn.dataset.armed = 'false';
+      btn.textContent = 'شروع دوباره دوره';
+      showSlide(0);
+    }
+
+    /* Slide Visuals & Interactions */
+    let s04IsLog = false;
+    const s05Targets = [32, 0.25, 10, 1000000];
+    let s05Idx = 0;
+    const s05Solved = [false, false, false, false];
+    let s07ActiveLeft = null;
+    let s07MatchedCount = 0;
+    let s08HintStep = 0;
+    let s09A = 3, s09B = 4, s09Steps = 0;
+    let s23IsLog = false;
+
+    function initSlideVisuals(id) {
+      if (id === 'S03') drawS03Chart(appState.predS03);
+      if (id === 'S04') buildS04Table();
+      if (id === 'S05') drawS05Gauge(Number(document.getElementById('s05-n-num')?.value || 1));
+      if (id === 'S08') drawS08Ladder(0);
+      if (id === 'S09') updateS09UI();
+      if (id === 'S11') drawS11Graph(false);
+      if (id === 'S12') updateS12Graph(document.getElementById('s12-x')?.value || 3);
+      if (id === 'S13') updateS13Graph(document.getElementById('s13-b')?.value || 2);
+      if (id === 'S14') buildS14Table();
+      if (id === 'S17') evalS17Counter();
+      if (id === 'S20') updateS20(document.getElementById('s20-n')?.value || -3);
+      if (id === 'S22') drawS22Overlay();
+      if (id === 'S23') updateS23();
+      if (id === 'S25') updateS25Graph(document.getElementById('s25-r')?.value || 7);
+      if (id === 'S28') {
+        setText('s28-pred-show', String(appState.predS03));
+        const th = document.getElementById('s28-tool-hint');
+        if (th) th.style.display = appState.toolBadge ? 'block' : 'none';
+      }
+    }
+
+    function showIntroSvgFallback() {
+      const wrap = document.getElementById('intro-media-wrap');
+      if (!wrap) return;
+      wrap.innerHTML = `<svg viewBox="0 0 640 360" width="100%" height="100%" aria-label="شبیه‌ساز پیام رمزی آزمایشگاه مقیاس">
+        <rect width="640" height="360" fill="var(--background)"/>
+        <path d="M80 280 Q260 270 380 210 T560 75" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="80" cy="280" r="6" fill="var(--primary)"/>
+        <circle cx="560" cy="75" r="8" fill="var(--positive)"/>
+        <text x="320" y="65" fill="var(--tertiary)" font-family="Vazirmatn" font-size="22" font-weight="700" text-anchor="middle">پیام فوری از آزمایشگاه مقیاس</text>
+        <text x="530" y="50" fill="var(--positive)" font-family="JetBrains Mono" font-size="14" text-anchor="middle">1,000,000 ?</text>
+        <text x="320" y="325" fill="var(--on-surface-variant)" font-family="Vazirmatn" font-size="15" text-anchor="middle">۵ کلید مخفی در انتظار رمزگشایی هستند</text>
+      </svg>`;
+    }
+
+    /* S01 */
+    function selectAvatar(av, btn) {
+      appState.avatar = av;
+      const box = document.getElementById('s01-avatars');
+      if (box) {
+        box.querySelectorAll('button').forEach(b => b.classList.remove('btn-teal'));
+        if (btn) btn.classList.add('btn-teal');
+      }
+      updateHUD(); saveState();
+    }
+    function submitS01() {
+      const val = (document.getElementById('s01-name')?.value || '').trim();
+      if (!val) {
+        setFb('fb-s01', 'err', 'هر اسمی خوب است؛ فقط نامت را بنویس تا ماموریت به نام خودت ثبت شود.');
+        return;
+      }
+      appState.studentName = val;
+      markSlideDone('S01');
+      setFb('fb-s01', 'ok', `سلام ${val}! کارت کاوشگر تو صادر شد. دکمه «اسلاید بعدی» را بزن.`);
+    }
+
+    /* S02 */
+    function checkS02() {
+      const ok = [
+        normNum(document.getElementById('s02-q1')?.value) === 32,
+        Math.abs(normNum(document.getElementById('s02-q2')?.value) - 0.25) < 0.01,
+        normNum(document.getElementById('s02-q3')?.value) === 5,
+        normNum(document.getElementById('s02-q4')?.value) === 6,
+        normNum(document.getElementById('s02-q5')?.value) === 8
+      ].filter(Boolean).length;
+      markSlideDone('S02');
+      const rem = document.getElementById('s02-remedy');
+      if (ok < 3) {
+        if (rem) rem.style.display = 'block';
+        setFb('fb-s02', 'info', `${ok} پاسخ درست از ۵. کارت مرور سریع پایین برایت باز شد.`);
+      } else {
+        if (rem) rem.style.display = 'none';
+        setFb('fb-s02', 'ok', `عالی! ${ok} از ۵ ابزار توانی آماده است.`);
+      }
+    }
+
+    /* S03 */
+    function updateS03Pred(v) {
+      appState.predS03 = Number(v);
+      setText('s03-pred-lbl', `${v} ساعت`);
+      drawS03Chart(appState.predS03);
+    }
+    function drawS03Chart(limitHour) {
+      const box = document.getElementById('s03-svg');
+      if (!box) return;
+      const maxH = Math.min(20, Math.max(6, Math.round(limitHour)));
+      let pts = [];
+      const w = 400, h = 190, pad = 26, maxY = Math.pow(2, maxH);
+      for (let t = 0; t <= maxH; t++) {
+        pts.push(`${(pad + (t / maxH) * (w - 2 * pad)).toFixed(1)},${(h - pad - (Math.pow(2, t) / maxY) * (h - 2 * pad)).toFixed(1)}`);
+      }
+      box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="نمودار رشد نمایی">
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--outline)"/>
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" stroke="var(--outline)"/>
+        <polyline fill="none" stroke="var(--primary)" stroke-width="3" points="${pts.join(' ')}"/>
+        <text x="${w/2}" y="18" fill="var(--on-surface-variant)" font-family="Vazirmatn" font-size="12" text-anchor="middle">بازدید در ساعت ${maxH}: ${Math.pow(2, maxH).toLocaleString('en-US')}</text>
+      </svg>`;
+    }
+    function runS03Simulation() {
+      let t = 0;
+      const timer = setInterval(() => {
+        setText('s03-sim-readout', `t = ${t}h → ${Math.pow(2, t).toLocaleString('en-US')}`);
+        drawS03Chart(Math.max(6, t));
+        t++;
+        if (t > 20) {
+          clearInterval(timer);
+          markSlideDone('S03');
+          setFb('fb-s03', 'info', `حدس تو (${appState.predS03} ساعت) ثبت شد! در ساعت ۲۰ بازدید از ۱٬۰۰۰٬۰۰۰ گذشت.`);
+        }
+      }, 80);
+    }
+
+    /* S04 */
+    function buildS04Table() {
+      const tb = document.getElementById('s04-tbody');
+      if (tb && !tb.dataset.built) {
+        tb.dataset.built = '1';
+        let rows = '';
+        for (let n = 0; n <= 20; n++) {
+          rows += `<tr class="clickable" onclick="this.classList.toggle('highlighted')"><td class="math-ltr exp-hl">${n}</td><td class="math-ltr">${Math.pow(2, n).toLocaleString('en-US')}</td></tr>`;
+        }
+        tb.innerHTML = rows;
+      }
+      drawS04Chart();
+    }
+    function toggleS04Scale() {
+      s04IsLog = !s04IsLog;
+      setText('s04-scale-btn', s04IsLog ? 'بازگشت به مقیاس خطی' : 'تغییر به مقیاس لگاریتمی');
+      drawS04Chart();
+    }
+    function drawS04Chart() {
+      const box = document.getElementById('s04-svg');
+      if (!box) return;
+      const w = 400, h = 180, pad = 26;
+      let pts = [];
+      for (let n = 0; n <= 20; n++) {
+        const val = s04IsLog ? n : (Math.pow(2, n) / Math.pow(2, 20)) * 20;
+        pts.push(`${(pad + (n / 20) * (w - 2 * pad)).toFixed(1)},${(h - pad - (val / 20) * (h - 2 * pad)).toFixed(1)}`);
+      }
+      box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="مقایسه مقیاس خطی و لگاریتمی">
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--outline)"/>
+        <polyline fill="none" stroke="${s04IsLog ? 'var(--tertiary)' : 'var(--primary)'}" stroke-width="3" points="${pts.join(' ')}"/>
+        <text x="${w/2}" y="18" fill="var(--on-surface)" font-family="Vazirmatn" font-size="12" text-anchor="middle">${s04IsLog ? 'مقیاس لگاریتمی (خط راست و خوانا)' : 'مقیاس خطی (جهش تند پایانی)'}</text>
+      </svg>`;
+    }
+    function checkS04() {
+      if (normNum(document.getElementById('s04-q1')?.value) === 6 &&
+          normNum(document.getElementById('s04-q2')?.value) === 10 &&
+          normNum(document.getElementById('s04-q3a')?.value) === 19 &&
+          normNum(document.getElementById('s04-q3b')?.value) === 20) {
+        markSlideDone('S04');
+        setFb('fb-s04', 'ok', 'دقیق است! بین ساعت ۱۹ و ۲۰ عدد ۱٬۰۰۰٬۰۰۰ قرار می‌گیرد و جواب غیرصحیح است.');
+      } else {
+        setFb('fb-s04', 'err', 'ستون ساعت را برای ۶۴ (ساعت ۶)، ۱۰۲۴ (ساعت ۱۰) و بازه ۱۹ تا ۲۰ دوباره بررسی کن.');
+      }
+    }
+
+    /* S05 */
+    function syncS05FromSlider(val) { const el = document.getElementById('s05-n-num'); if (el) el.value = val; drawS05Gauge(Number(val)); }
+    function syncS05FromNum(val) { const el = document.getElementById('s05-n-slider'); if (el) el.value = val; drawS05Gauge(Number(val)); }
+    function drawS05Gauge(n) {
+      const val = Math.pow(2, n);
+      setText('s05-out', val >= 1000 ? Math.round(val).toLocaleString('en-US') : val.toFixed(3));
+      const T = s05Targets[s05Idx], err = Math.abs(val - T) / T, ok = err < 0.05;
+      const box = document.getElementById('s05-svg');
+      if (!box) return;
+      const posN = Math.max(20, Math.min(360, 20 + ((n + 5) / 27) * 340));
+      const posT = Math.max(20, Math.min(360, 20 + ((Math.log2(T) + 5) / 27) * 340));
+      box.innerHTML = `<svg viewBox="0 0 380 150" aria-label="خط عددی ماشین پرسش توان">
+        <line x1="20" y1="80" x2="360" y2="80" stroke="var(--outline)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${posT}" cy="80" r="10" fill="none" stroke="${ok ? 'var(--positive)' : 'var(--tertiary)'}" stroke-width="2.5"/>
+        <circle cx="${posN}" cy="80" r="7" fill="${ok ? 'var(--positive)' : 'var(--primary)'}"/>
+        <text x="${posT}" y="48" fill="var(--tertiary)" font-family="JetBrains Mono" font-size="11" text-anchor="middle">Target=${T}</text>
+        <text x="${posN}" y="118" fill="var(--primary)" font-family="JetBrains Mono" font-size="11" text-anchor="middle">n=${n.toFixed(2)}</text>
+        <text x="190" y="140" fill="${ok ? 'var(--positive)' : 'var(--on-surface-variant)'}" font-family="Vazirmatn" font-size="12" text-anchor="middle">${ok ? 'نزدیک هدف!' : 'اختلاف نسبی: ' + (err * 100).toFixed(1) + '%'}</text>
+      </svg>`;
+    }
+    function lockS05Target() {
+      const n = Number(document.getElementById('s05-n-num')?.value || 0);
+      const T = s05Targets[s05Idx];
+      if (Math.abs(Math.pow(2, n) - T) / T < 0.05) {
+        s05Solved[s05Idx] = true;
+        const cnt = s05Solved.filter(Boolean).length;
+        if (cnt >= 4) {
+          markSlideDone('S05');
+          setFb('fb-s05', 'ok', 'هر ۴ هدف ماشین پرسش توان کامل شدند! برای ۱٬۰۰۰٬۰۰۰ توان ≈ ۱۹٫۹۳ شد.');
+        } else {
+          setFb('fb-s05', 'ok', `هدف ${T} ثبت شد (${cnt} از ۴).`);
+          nextS05Target();
+        }
+      } else {
+        setFb('fb-s05', 'err', 'اختلاف بیش از ۵٪ است؛ اسلایدر را دقیق‌تر تنظیم کن.');
+      }
+    }
+    function nextS05Target() {
+      s05Idx = (s05Idx + 1) % s05Targets.length;
+      setText('s05-target-chip', `هدف = ${s05Targets[s05Idx].toLocaleString('en-US')}`);
+      setText('s05-tidx', String(s05Idx + 1));
+      drawS05Gauge(Number(document.getElementById('s05-n-num')?.value || 1));
+    }
+
+    /* S06 */
+    function checkS06() {
+      const b = document.getElementById('s06-b')?.value, a = document.getElementById('s06-a')?.value, x = document.getElementById('s06-x')?.value;
+      if (b === '2' && a === '8' && x === '3') {
+        markSlideDone('S06');
+        setFb('fb-s06', 'ok', 'عالی! <bdi dir="ltr">log₂(8) = 3</bdi> یعنی ۲ به توان ۳ می‌شود ۸.');
+      } else {
+        setFb('fb-s06', 'err', 'مبنا ۲ است، عدد موردنظر ۸ و پاسخ توان ۳ است.');
+      }
+    }
+
+    /* S07 */
+    function pickS07Left(id) {
+      const btn = document.getElementById('s07-l-' + id);
+      if (!btn || btn.classList.contains('matched')) return;
+      document.querySelectorAll('#s07-left .match-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      s07ActiveLeft = id;
+    }
+    function pickS07Right(id) {
+      if (s07ActiveLeft === null) { setFb('fb-s07', 'info', 'ابتدا یک کارت توانی (ستون راست) انتخاب کن.'); return; }
+      const l = document.getElementById('s07-l-' + s07ActiveLeft), r = document.getElementById('s07-r-' + id);
+      if (!l || !r || r.classList.contains('matched')) return;
+      if (s07ActiveLeft === id) {
+        l.classList.remove('active'); l.classList.add('matched'); r.classList.add('matched');
+        s07ActiveLeft = null; s07MatchedCount++;
+        if (s07MatchedCount === 6) {
+          markSlideDone('S07');
+          setFb('fb-s07', 'ok', 'همه ۶ جفت قفل شدند!');
+        } else setFb('fb-s07', 'ok', `جفت درست (${s07MatchedCount} از ۶)`);
+      } else {
+        setFb('fb-s07', 'err', 'مبنای دو کارت را مقایسه کن؛ هنوز جفت نیستند.');
+      }
+    }
+
+    /* S08 */
+    const S08_ANS = [5, 4, -3, -3, 0.5];
+    const S08_HINTS = [
+      'بپرس: مبنا را به چه توانی برسانم تا آرگومان شود؟',
+      'برای <bdi dir="ltr">0.001 = 10⁻³</bdi> و مبنای کسری <bdi dir="ltr">1/2</bdi> توان منفی را بررسی کن.',
+      'برای <bdi dir="ltr">log₄ 2</bdi> ریشه دوم یعنی توان <bdi dir="ltr">1/2</bdi>.'
+    ];
+    function revealHintS08() {
+      const box = document.getElementById('s08-hint-out');
+      if (!box || s08HintStep >= S08_HINTS.length) return;
+      box.innerHTML += `<div>• ${S08_HINTS[s08HintStep]}</div>`;
+      s08HintStep++;
+      appState.hintsUsed++; saveState();
+    }
+    function drawS08Ladder(solved) {
+      const box = document.getElementById('s08-svg');
+      if (!box) return;
+      let rungs = '';
+      for (let i = 0; i < 5; i++) {
+        const y = 175 - i * 32;
+        rungs += `<line x1="80" y1="${y}" x2="200" y2="${y}" stroke="${i < solved ? 'var(--positive)' : 'var(--outline)'}" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      box.innerHTML = `<svg viewBox="0 0 280 200" aria-label="نردبان محاسبه ذهنی">
+        <line x1="80" y1="20" x2="80" y2="190" stroke="var(--on-surface-variant)" stroke-width="4"/>
+        <line x1="200" y1="20" x2="200" y2="190" stroke="var(--on-surface-variant)" stroke-width="4"/>
+        ${rungs}
+        <circle cx="140" cy="${180 - Math.min(5, solved) * 32}" r="11" fill="var(--primary)"/>
+        <text x="140" y="16" fill="var(--tertiary)" font-family="Vazirmatn" font-size="12" text-anchor="middle">${solved} از ۵ پله</text>
+      </svg>`;
+    }
+    function checkS08() {
+      let ok = 0;
+      S08_ANS.forEach((ans, i) => {
+        if (Math.abs(normNum(document.getElementById('s08-i-' + i)?.value) - ans) < 0.01) ok++;
+      });
+      drawS08Ladder(ok);
+      if (ok === 5) { markSlideDone('S08'); setFb('fb-s08', 'ok', 'به قله نردبان رسیدی!'); }
+      else setFb('fb-s08', 'err', `${ok} از ۵ درست است. در پله اول دنبال توان هستیم (۵)، نه تقسیم بر ۲.`);
+    }
+
+    /* S09 */
+    function resetS09() { s09A = 3; s09B = 4; s09Steps = 0; updateS09UI(); }
+    function stepS09(dir) {
+      if (s09Steps >= 7) return;
+      const m = (s09A + s09B) / 2, v = Math.pow(2, m);
+      if (dir === 'high' && v > 10) s09B = m;
+      else if (dir === 'low' && v < 10) s09A = m;
+      else { setFb('fb-s09', 'err', `مقدار <bdi dir="ltr">2^${m.toFixed(3)} ≈ ${v.toFixed(2)}</bdi> است؛ جهت بازه را دوباره ببین.`); return; }
+      s09Steps++; updateS09UI();
+      const newM = (s09A + s09B) / 2;
+      if (Math.abs(Math.pow(2, newM) - 10) < 0.1 || s09Steps >= 6) {
+        markSlideDone('S09');
+        setFb('fb-s09', 'ok', `در ${s09Steps} قدم به ≈ ${newM.toFixed(2)} رسیدی!`);
+      }
+    }
+    function updateS09UI() {
+      const m = (s09A + s09B) / 2;
+      setText('s09-a', s09A.toFixed(3)); setText('s09-b', s09B.toFixed(3));
+      setText('s09-m', m.toFixed(3)); setText('s09-v', Math.pow(2, m).toFixed(3));
+      setText('s09-steps', String(s09Steps));
+      const box = document.getElementById('s09-svg');
+      if (!box) return;
+      const x1 = 30 + (s09A - 3) * 320, x2 = 30 + (s09B - 3) * 320, xm = (x1 + x2) / 2;
+      box.innerHTML = `<svg viewBox="0 0 380 130" aria-label="بازه تنصیف">
+        <line x1="30" y1="65" x2="350" y2="65" stroke="var(--outline)" stroke-width="4"/>
+        <rect x="${x1}" y="53" width="${Math.max(4, x2-x1)}" height="24" rx="4" fill="var(--positive-tint)" stroke="var(--positive)" stroke-width="2"/>
+        <circle cx="${xm}" cy="65" r="6" fill="var(--primary)"/>
+        <text x="${xm}" y="35" fill="var(--primary)" font-family="JetBrains Mono" font-size="12" text-anchor="middle">m=${m.toFixed(3)}</text>
+      </svg>`;
+    }
+
+    /* S10 */
+    function checkS10() {
+      const ok = [
+        normNum(document.getElementById('s10-q1')?.value) === 3,
+        normNum(document.getElementById('s10-q2')?.value) === -2,
+        document.getElementById('s10-q3')?.value === '4-5'
+      ].filter(Boolean).length;
+      if (ok >= 2) {
+        unlockKey(0); markSlideDone('S10');
+        setFb('fb-s10', 'ok', `کلید اول آزاد شد! (${ok} از ۳ پاسخ درست)`);
+      } else setFb('fb-s10', 'err', 'راهنما: 5³=125، 3⁻²=1/9 و 16 < 20 < 32.');
+    }
+
+    /* S11 */
+    function pickS11(val, btn) {
+      appState.predS11 = val;
+      document.querySelectorAll('#s11-choices .choice-btn').forEach(b => b.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+    }
+    function animateS11Swap() {
+      drawS11Graph(true); markSlideDone('S11');
+      setFb('fb-s11', appState.predS11 === 'slow' ? 'ok' : 'info', 'نقطه‌های فیروزه‌ای با جابه‌جایی مختصات ساخته شدند؛ رشد صعودی اما با شیب کاهنده.');
+    }
+    function drawS11Graph(swapped) {
+      const box = document.getElementById('s11-svg');
+      if (!box) return;
+      let dotsE = '', dotsL = '';
+      const mx = v => 45 + (v + 3) * 14, my = v => 200 - (v + 3) * 14;
+      for (let n = -3; n <= 4; n++) {
+        const y = Math.pow(2, n);
+        dotsE += `<circle cx="${mx(n)}" cy="${my(y)}" r="4.5" fill="var(--primary)"/>`;
+        if (swapped) dotsL += `<circle cx="${mx(y)}" cy="${my(n)}" r="5" fill="var(--tertiary)"/>`;
+      }
+      box.innerHTML = `<svg viewBox="0 0 350 230" aria-label="جابه‌جایی مختصات">
+        <line x1="20" y1="${my(0)}" x2="330" y2="${my(0)}" stroke="var(--outline)"/>
+        <line x1="${mx(0)}" y1="15" x2="${mx(0)}" y2="215" stroke="var(--outline)"/>
+        <line x1="${mx(-3)}" y1="${my(-3)}" x2="${mx(13)}" y2="${my(13)}" stroke="var(--secondary)" stroke-dasharray="4 4"/>
+        ${dotsE}${dotsL}
+      </svg>`;
+    }
+
+    /* S12 */
+    function updateS12Graph(xVal) {
+      const x = Number(xVal), y = Math.pow(2, x);
+      setText('s12-aval', `A = (${x.toFixed(1)}, ${y.toFixed(1)})`);
+      setText('s12-aprime', `A' = (${y.toFixed(1)}, ${x.toFixed(1)})`);
+      const box = document.getElementById('s12-svg');
+      if (!box) return;
+      const mx = v => 55 + (v + 2) * 23, my = v => 190 - (v + 2) * 15;
+      let pE = [], pL = [];
+      for (let t = -2; t <= 3.3; t += 0.25) {
+        pE.push(`${mx(t).toFixed(1)},${my(Math.pow(2, t)).toFixed(1)}`);
+        pL.push(`${mx(Math.pow(2, t)).toFixed(1)},${my(t).toFixed(1)}`);
+      }
+      box.innerHTML = `<svg viewBox="0 0 350 220" aria-label="آینه y=x">
+        <line x1="20" y1="${my(0)}" x2="330" y2="${my(0)}" stroke="var(--outline)"/>
+        <line x1="${mx(0)}" y1="15" x2="${mx(0)}" y2="210" stroke="var(--outline)"/>
+        <line x1="${mx(-2)}" y1="${my(-2)}" x2="${mx(10)}" y2="${my(10)}" stroke="var(--on-surface-variant)" stroke-dasharray="5 5"/>
+        <polyline fill="none" stroke="var(--primary)" stroke-width="2.5" points="${pE.join(' ')}"/>
+        <polyline fill="none" stroke="var(--tertiary)" stroke-width="2.5" points="${pL.join(' ')}"/>
+        <circle cx="${mx(x)}" cy="${my(y)}" r="5" fill="var(--primary)"/>
+        <circle cx="${mx(y)}" cy="${my(x)}" r="5" fill="var(--tertiary)"/>
+      </svg>`;
+    }
+    function checkS12() {
+      const q = (document.getElementById('s12-q')?.value || '').replace(/\s+/g, '').replace('،', ',');
+      if ((q === '8,3' || q === '(8,3)') && document.getElementById('s12-c1')?.checked && document.getElementById('s12-c2')?.checked && document.getElementById('s12-c3')?.checked) {
+        markSlideDone('S12'); setFb('fb-s12', 'ok', 'دقیق است! در آینه y = x جای دو مختصه عوض می‌شود.');
+      } else setFb('fb-s12', 'err', 'مختصات (8, 3) و هر سه گزاره درست هستند.');
+    }
+
+    /* S13 */
+    function updateS13Graph(bVal) {
+      const b = Number(bVal);
+      setText('s13-bval', Math.abs(b - 1) < 0.05 ? 'b = 1.0 (مبنای غیرمجاز)' : `b = ${b.toFixed(1)}`);
+      const box = document.getElementById('s13-svg');
+      if (!box) return;
+      const mx = v => 40 + v * 31, my = v => 110 - v * 20;
+      let pts = [];
+      if (Math.abs(b - 1) > 0.05) {
+        for (let x = 0.2; x <= 9.5; x += 0.25) {
+          const y = Math.log(x) / Math.log(b);
+          if (y >= -4.5 && y <= 4.5) pts.push(`${mx(x).toFixed(1)},${my(y).toFixed(1)}`);
+        }
+      }
+      box.innerHTML = `<svg viewBox="0 0 350 210" aria-label="اثر مبنا">
+        <line x1="20" y1="${my(0)}" x2="330" y2="${my(0)}" stroke="var(--outline)"/>
+        <line x1="${mx(0)}" y1="15" x2="${mx(0)}" y2="195" stroke="var(--outline)"/>
+        <polyline fill="none" stroke="var(--tertiary)" stroke-width="3" points="${pts.join(' ')}"/>
+        <circle cx="${mx(1)}" cy="${my(0)}" r="6" fill="var(--primary)"/>
+      </svg>`;
+    }
+    function checkS13() {
+      const o1 = document.getElementById('s13-o1')?.checked, o2 = document.getElementById('s13-o2')?.checked,
+            o3 = document.getElementById('s13-o3')?.checked, o4 = document.getElementById('s13-o4')?.checked,
+            o5 = document.getElementById('s13-o5')?.checked;
+      if (o1 && !o2 && o3 && o4 && !o5) {
+        unlockKey(1); markSlideDone('S13');
+        setFb('fb-s13', 'ok', 'کلید دوم آزاد شد!');
+      } else setFb('fb-s13', 'err', 'تنها گزینه‌های ۱، ۳ و ۴ درست هستند.');
+    }
+
+    /* S14 */
+    function buildS14Table() {
+      const tb = document.getElementById('s14-tbody');
+      if (!tb || tb.dataset.built) return;
+      tb.dataset.built = '1';
+      let h = '';
+      for (let k = 1; k <= 12; k++) {
+        const hl = (k === 5 || k === 7 || k === 12) ? 'highlighted' : '';
+        h += `<tr class="clickable ${hl}" onclick="this.classList.toggle('highlighted')"><td class="math-ltr exp-hl">2^${k}</td><td class="math-ltr">${Math.pow(2, k).toLocaleString('en-US')}</td><td class="math-ltr log-hl">${k}</td></tr>`;
+      }
+      tb.innerHTML = h;
+    }
+    function checkS14() {
+      if (document.getElementById('s14-op')?.value === '+' && normNum(document.getElementById('s14-ans')?.value) === 4096) {
+        markSlideDone('S14'); setFb('fb-s14', 'ok', 'دقیق است! ضرب تبدیل به جمع توان‌ها می‌شود.');
+      } else setFb('fb-s14', 'err', 'عملگر + و حاصل ۴۰۹۶ را بررسی کن.');
+    }
+
+    /* S15 */
+    function checkS15() {
+      const d = document.getElementById('s15-div')?.value, p = document.getElementById('s15-pow')?.value;
+      const t = document.getElementById('s15-tester');
+      if (t) t.innerHTML = `آزمون a=16, b=4, k=3:<br>log₂(16/4)=2 و log₂16 − log₂4=2 ✓<br>log₂(16³)=12 و 3·log₂16=12 ✓`;
+      if (d === 'sub' && p === 'mul') { markSlideDone('S15'); setFb('fb-s15', 'ok', 'هر دو قانون کشف شدند!'); }
+      else setFb('fb-s15', 'err', 'تقسیم به تفریق و توان به ضریب تبدیل می‌شود.');
+    }
+
+    /* S16 */
+    function checkS16() {
+      const ord = [1, 2, 3, 4].every(o => document.getElementById('s16-o-' + o)?.value === String(o));
+      if (ord && document.getElementById('s16-sign')?.value === '-') {
+        const ch = document.getElementById('s16-chain');
+        if (ch) ch.innerHTML = `<div class="badge-chip math-ltr">1. x=bᵐ, y=bⁿ</div><div class="badge-chip math-ltr">2. xy=bᵐ⁺ⁿ</div><div class="badge-chip math-ltr">3. log_b(xy)=m+n</div><div class="badge-chip math-ltr">4. = log_b x + log_b y</div>`;
+        markSlideDone('S16'); setFb('fb-s16', 'ok', 'اثبات کامل شد!');
+      } else setFb('fb-s16', 'err', 'ترتیب ۱ تا ۴ و علامت منفی تقسیم را دوباره بررسی کن.');
+    }
+
+    /* S17 */
+    function evalS17Counter() {
+      const a = Math.max(0.1, normNum(document.getElementById('s17-a')?.value) || 2);
+      const b = Math.max(0.1, normNum(document.getElementById('s17-b')?.value) || 2);
+      setText('s17-counter-out', `log₂(${a}+${b}) = ${Math.log2(a+b).toFixed(3)} ≠ log₂(${a})+log₂(${b}) = ${(Math.log2(a)+Math.log2(b)).toFixed(3)}`);
+    }
+    function checkS17() {
+      const ans = ['false', 'true', 'true', 'false', 'true', 'false'];
+      if (ans.every((v, i) => document.getElementById('s17-c-' + i)?.value === v)) {
+        markSlideDone('S17'); setFb('fb-s17', 'ok', 'همه تله‌های رایج شکار شدند!');
+      } else setFb('fb-s17', 'err', 'پرونده‌های ۱، ۴ و ۶ نادرست و بقیه درست هستند.');
+    }
+
+    /* S18 */
+    function checkS18() {
+      const ok = [
+        Math.abs(normNum(document.getElementById('s18-1')?.value) - 3.907) <= 0.03,
+        Math.abs(normNum(document.getElementById('s18-2')?.value) - 0.848) <= 0.03,
+        Math.abs(normNum(document.getElementById('s18-3')?.value) - 5.492) <= 0.03,
+        Math.abs(normNum(document.getElementById('s18-4')?.value) - (-0.737)) <= 0.03
+      ].filter(Boolean).length;
+      if (ok >= 3) { unlockKey(2); markSlideDone('S18'); setFb('fb-s18', 'ok', `کلید سوم آزاد شد! (${ok} از ۴ درست)`); }
+      else setFb('fb-s18', 'err', 'از تفکیک ۱۵=۳×۵، ۹/۵=۳²/۵، ۴۵=۳²×۵ و ۰٫۶=۳/۵ استفاده کن.');
+    }
+
+    /* S19 */
+    function updateS19(v) {
+      const b = Number(v);
+      setText('s19-bval', `b = ${b.toFixed(1)}`);
+      const l = document.getElementById('s19-live');
+      if (l) l.innerHTML = `log<sub>${b.toFixed(1)}</sub>(1) = 0 | log<sub>${b.toFixed(1)}</sub>(${b.toFixed(1)}) = 1`;
+    }
+    function checkS19() {
+      if (normNum(document.getElementById('s19-q1')?.value) === 0 &&
+          normNum(document.getElementById('s19-q2')?.value) === 1 &&
+          (document.getElementById('s19-q3')?.value || '').trim().toLowerCase() === 'k') {
+        markSlideDone('S19'); setFb('fb-s19', 'ok', 'هر سه قاعده ثابت درست هستند!');
+      } else setFb('fb-s19', 'err', 'مقادیر ۰، ۱ و k را بررسی کن.');
+    }
+
+    /* S20 */
+    function updateS20(v) {
+      const n = Number(v), y = Math.pow(2, n);
+      setText('s20-nval', `n = ${n.toFixed(1)} → 2ⁿ = ${y.toFixed(4)}`);
+      const box = document.getElementById('s20-svg');
+      if (!box) return;
+      let pts = [];
+      for (let t = -10; t <= 4; t += 0.4) pts.push(`${(30+(t+10)*22).toFixed(1)},${Math.max(12, 120-Math.pow(2,t)*5).toFixed(1)}`);
+      box.innerHTML = `<svg viewBox="0 0 360 155" aria-label="ناحیه ممنوع">
+        <rect x="20" y="120" width="320" height="28" fill="var(--error-tint)"/>
+        <line x1="20" y1="120" x2="340" y2="120" stroke="var(--error)" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="var(--primary)" stroke-width="2.5" points="${pts.join(' ')}"/>
+        <circle cx="${30+(n+10)*22}" cy="${Math.max(12,120-y*5)}" r="5" fill="var(--tertiary)"/>
+      </svg>`;
+    }
+    function checkS20() {
+      const ans = ['true', 'false', 'false', 'false', 'false', 'true'];
+      if (ans.every((v, i) => document.getElementById('s20-s-' + i)?.value === v)) {
+        markSlideDone('S20'); setFb('fb-s20', 'ok', 'مرزهای قلمرو کاملاً مشخص شدند!');
+      } else setFb('fb-s20', 'err', 'فقط اولی و آخری تعریف می‌شوند.');
+    }
+
+    /* S21 */
+    function checkS21() {
+      const ord = [1, 2, 3, 4].every(o => document.getElementById('s21-o-' + o)?.value === String(o));
+      if (document.getElementById('s21-pick')?.value === '1' && ord) {
+        markSlideDone('S21'); setFb('fb-s21', 'ok', 'فرمول تغییر پایه اثبات شد!');
+      } else setFb('fb-s21', 'err', 'فرمول درست log x / log b و ترتیب ۱ تا ۴ از y = log_b x شروع می‌شود.');
+    }
+
+    /* S22 */
+    function drawS22Overlay() {
+      const box = document.getElementById('s22-svg');
+      if (!box) return;
+      let pts = [];
+      for (let x = 0.25; x <= 16; x += 0.4) pts.push(`${(20+x*19).toFixed(1)},${(140-Math.log2(x)*25).toFixed(1)}`);
+      box.innerHTML = `<svg viewBox="0 0 350 190" aria-label="انطباق سه منحنی">
+        <line x1="20" y1="140" x2="335" y2="140" stroke="var(--outline)"/>
+        <polyline fill="none" stroke="var(--primary)" stroke-width="6" points="${pts.join(' ')}"/>
+        <polyline fill="none" stroke="var(--tertiary)" stroke-width="3" stroke-dasharray="6 4" points="${pts.join(' ')}"/>
+        <polyline fill="none" stroke="var(--on-surface)" stroke-width="1.5" stroke-dasharray="2 4" points="${pts.join(' ')}"/>
+      </svg>`;
+    }
+    function checkS22() {
+      if (Math.abs(normNum(document.getElementById('s22-1')?.value) - 6.644) <= 0.05 &&
+          Math.abs(normNum(document.getElementById('s22-2')?.value) - 3.561) <= 0.05 &&
+          Math.abs(normNum(document.getElementById('s22-3')?.value) - (-1)) <= 0.02) {
+        appState.toolBadge = true; markSlideDone('S22');
+        setFb('fb-s22', 'ok', 'تبریک! نشان ابزار را به دست آوردی.');
+      } else setFb('fb-s22', 'err', 'مقادیر ≈ 6.64، ≈ 3.56 و −1 را بررسی کن.');
+    }
+
+    /* S23 */
+    function toggleS23Mode() {
+      s23IsLog = !s23IsLog;
+      setText('s23-mode-btn', s23IsLog ? 'نمایش با مقیاس خطی' : 'نمایش با مقیاس لگاریتمی');
+      updateS23();
+    }
+    function updateS23() {
+      const m1 = Number(document.getElementById('s23-m1')?.value || 5);
+      const m2 = Number(document.getElementById('s23-m2')?.value || 7);
+      setText('s23-m1v', String(m1)); setText('s23-m2v', String(m2));
+      const d = Math.abs(m2 - m1);
+      setText('s23-ratio', `نسبت دامنه = 10^(${d}) = ${Math.pow(10, d).toLocaleString('en-US')} برابر`);
+      const box = document.getElementById('s23-svg');
+      if (!box) return;
+      const mx = Math.max(m1, m2, 5);
+      const h1 = s23IsLog ? (m1 / 8) * 130 : Math.pow(10, m1 - mx) * 130;
+      const h2 = s23IsLog ? (m2 / 8) * 130 : Math.pow(10, m2 - mx) * 130;
+      box.innerHTML = `<svg viewBox="0 0 320 180" aria-label="میله‌های ریشتر">
+        <line x1="25" y1="150" x2="295" y2="150" stroke="var(--outline)"/>
+        <rect x="80" y="${150 - Math.max(2, h1)}" width="50" height="${Math.max(2, h1)}" fill="var(--primary)"/>
+        <rect x="190" y="${150 - Math.max(2, h2)}" width="50" height="${Math.max(2, h2)}" fill="var(--tertiary)"/>
+        <text x="105" y="168" fill="var(--on-surface)" font-family="JetBrains Mono" font-size="12" text-anchor="middle">M1=${m1}</text>
+        <text x="215" y="168" fill="var(--on-surface)" font-family="JetBrains Mono" font-size="12" text-anchor="middle">M2=${m2}</text>
+      </svg>`;
+    }
+    function checkS23() {
+      if (normNum(document.getElementById('s23-q')?.value) === 100) {
+        markSlideDone('S23'); setFb('fb-s23', 'ok', 'دقیقاً! ۱۰۰ برابر.');
+      } else setFb('fb-s23', 'err', 'اختلاف ۲ ریشتر یعنی 10² = 100 برابر.');
+    }
+
+    /* S24 */
+    function checkS24() {
+      const q1 = Math.abs(normNum(document.getElementById('s24-q1')?.value) - 3.01) <= 0.15;
+      const q2 = normNum(document.getElementById('s24-q2')?.value) === 100;
+      const ord = [1, 2, 3, 4, 5].every(r => document.getElementById('s24-r-' + r)?.value === String(r));
+      if (q1 && q2 && ord) { markSlideDone('S24'); setFb('fb-s24', 'ok', 'بخش صدا و اسیدیته کامل شد!'); }
+      else setFb('fb-s24', 'err', 'پاسخ‌ها: ≈۳ دسی‌بل، ۱۰۰ برابر، و ترتیب ۱ نجوا، ۲ گفت‌وگو، ۳ ترافیک، ۴ کنسرت، ۵ موتور جت.');
+    }
+
+    /* S25 */
+    function updateS25Graph(rPct) {
+      const r = Number(rPct) / 100;
+      setText('s25-rval', `${rPct}%`);
+      const tStar = Math.log(2) / Math.log(1 + r);
+      const box = document.getElementById('s25-svg');
+      if (!box) return;
+      let pts = [];
+      for (let t = 0; t <= 20; t++) pts.push(`${(25+(t/20)*300).toFixed(1)},${Math.max(15, 155-(Math.pow(1+r,t)/4)*115).toFixed(1)}`);
+      const yTwo = 155 - 0.5 * 115, xHit = 25 + (Math.min(20, tStar) / 20) * 300;
+      box.innerHTML = `<svg viewBox="0 0 350 180" aria-label="دو برابر شدن سرمایه">
+        <line x1="25" y1="155" x2="330" y2="155" stroke="var(--outline)"/>
+        <line x1="25" y1="${yTwo}" x2="330" y2="${yTwo}" stroke="var(--tertiary)" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="var(--primary)" stroke-width="2.5" points="${pts.join(' ')}"/>
+        <circle cx="${xHit}" cy="${yTwo}" r="5.5" fill="var(--positive)"/>
+        <text x="180" y="20" fill="var(--positive)" font-family="JetBrains Mono" font-size="11" text-anchor="middle">t = ${tStar.toFixed(2)} سال</text>
+      </svg>`;
+    }
+    function checkS25() {
+      const ok = [
+        Math.abs(normNum(document.getElementById('s25-q1')?.value) - 10.24) <= 0.3,
+        document.getElementById('s25-q2')?.value === 'log',
+        normNum(document.getElementById('s25-q3')?.value) === 70
+      ].filter(Boolean).length;
+      if (ok >= 2) { unlockKey(3); markSlideDone('S25'); setFb('fb-s25', 'ok', 'کلید چهارم آزاد شد!'); }
+      else setFb('fb-s25', 'err', 'فرمول log 2 / log(1+r) و قاعده ۷۰ را بررسی کن.');
+    }
+
+    /* S26 */
+    function checkS26() {
+      const ord = [1, 2, 3, 4].every(o => document.getElementById('s26-o-' + o)?.value === String(o));
+      if (Math.abs(normNum(document.getElementById('s26-q1')?.value) - 1.5) < 0.02 &&
+          Math.abs(normNum(document.getElementById('s26-q2')?.value) - 5.64) <= 0.05 &&
+          normNum(document.getElementById('s26-q3')?.value) === 3 && ord) {
+        markSlideDone('S26'); setFb('fb-s26', 'ok', 'معادله‌های نمایی با موفقیت حل شدند!');
+      } else setFb('fb-s26', 'err', 'پاسخ‌ها: ۱٫۵، ۵٫۶۴، ۳ و ترتیب ۱ تا ۴.');
+    }
+
+    /* S27 */
+    function checkS27() {
+      const q1 = normNum(document.getElementById('s27-q1')?.value) === 10;
+      const q2 = normNum(document.getElementById('s27-q2')?.value) === 4;
+      if (q1 && q2) { unlockKey(4); markSlideDone('S27'); setFb('fb-s27', 'ok', 'کلید پنجم آزاد شد! ریشه −۲ توسط دامنه رد شد.'); }
+      else if (normNum(document.getElementById('s27-q2')?.value) === -2) setFb('fb-s27', 'err', 'log₂(−2) تعریف نمی‌شود!');
+      else setFb('fb-s27', 'err', 'پاسخ‌ها: x = 10 و x = 4.');
+    }
+
+    /* S28 */
+    function checkS28() {
+      const score = [
+        normNum(document.getElementById('s28-1')?.value) === -2,
+        normNum(document.getElementById('s28-2')?.value) === 2,
+        normNum(document.getElementById('s28-3')?.value) === 1000,
+        Math.abs(normNum(document.getElementById('s28-4')?.value) - 3.32) <= 0.05
+      ].filter(Boolean).length;
+      appState.s28Score = score;
+      appState.reflections.final = document.getElementById('s28-refl')?.value || '';
+      if (score >= 3) {
+        markSlideDone('S28');
+        const ex = document.getElementById('s28-export');
+        if (ex) ex.style.display = 'inline-flex';
+        setFb('fb-s28', 'ok', `<strong>گاوصندوق مقیاس گشوده شد!</strong> امتیاز نهایی: ${score} از ۴ (${score * 25}٪) • کلیدها: ${appState.keys.filter(Boolean).length} از ۵.`);
+      } else {
+        setFb('fb-s28', 'err', `فعلاً ${score} از ۴ درست است. راهنما: −۲، ۲، ۱۰۰۰، ≈۳٫۳۲.`);
+      }
+    }
+    function exportCertificate() {
+      const content = `گواهی پایان ماموریت رمز توان‌ها\nکاوشگر: ${appState.studentName || 'مهمان'} (${appState.avatar})\nکلیدها: ${appState.keys.filter(Boolean).length}/5\nامتیاز نهایی: ${appState.s28Score}/4\nتفسیر: ${appState.reflections.final || '-'}\nامضا: f.rafiei\n`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({ content, contentType: 'text/plain', encoding: 'UTF-8', filename: 'cosmic-math-lab-certificate.txt' });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const vid = document.getElementById('intro-video');
+      if (vid) vid.addEventListener('error', showIntroSvgFallback, { once: true });
+      await loadState();
+      showSlide(appState.currentSlide || 0);
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>
